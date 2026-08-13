@@ -10,7 +10,13 @@ test('chat layout references only local files that exist', () => {
   const layout = read('_layouts', 'chat.html');
   const references = [...layout.matchAll(/(?:src|href)="(\/[^"{]+)"/g)].map(match => match[1]);
   for (const reference of references) {
-    assert.equal(fs.existsSync(path.join(root, reference.slice(1))), true, `Missing ${reference}`);
+    const [pathname, fragment] = reference.split('#');
+    let target = path.join(root, pathname.slice(1));
+    if (pathname.endsWith('/')) target = path.join(target, 'index.md');
+    assert.equal(fs.existsSync(target), true, `Missing ${reference}`);
+    if (fragment) {
+      assert.match(fs.readFileSync(target, 'utf8'), new RegExp(`id=["']${fragment}["']`), `Missing anchor ${reference}`);
+    }
   }
 });
 

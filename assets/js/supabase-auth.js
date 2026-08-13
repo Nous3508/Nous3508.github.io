@@ -58,6 +58,23 @@
     loginBtn.onclick = showLoginModal;
   }
 
+  function renderAccountGuest() {
+    document.querySelectorAll('[data-account-only]').forEach((section) => {
+      section.hidden = true;
+    });
+    const notice = document.getElementById('acct-local-notice');
+    if (notice) notice.hidden = false;
+    const syncStatus = document.getElementById('acct-chat-sync-status');
+    if (syncStatus) syncStatus.textContent = '仅本地保存 · 登录恢复后可使用云同步';
+    ['acct-chat-push-btn', 'acct-chat-pull-btn'].forEach((id) => {
+      const button = document.getElementById(id);
+      if (button) {
+        button.disabled = true;
+        button.title = '需要登录后使用';
+      }
+    });
+  }
+
   // -------- 登录弹窗 --------
   let modalOverlay = null;
 
@@ -90,6 +107,7 @@
              data-lang-zh="仅获取您的 GitHub 公开信息。">
             Only your public GitHub profile info will be used.
           </p>
+          <p class="auth-modal-error" id="auth-modal-error" role="alert" hidden></p>
         </div>
       </div>
     `;
@@ -113,9 +131,15 @@
       btn.disabled = true;
       btn.innerHTML = '<span data-lang-en="Redirecting..." data-lang-zh="跳转中...">Redirecting...</span>';
       try {
-        await Auth.signInWithGitHub();
+        const result = await Auth.signInWithGitHub();
+        if (result?.error) throw result.error;
       } catch (err) {
         console.error('[Auth] Login error:', err);
+        const errorEl = modalOverlay.querySelector('#auth-modal-error');
+        if (errorEl) {
+          errorEl.textContent = err?.message || '登录服务暂时不可用';
+          errorEl.hidden = false;
+        }
         btn.disabled = false;
         btn.innerHTML = `
           <svg class="auth-github-icon" viewBox="0 0 24 24" width="22" height="22">
@@ -188,8 +212,8 @@
     const { data } = await Auth.getUser();
     const user = data?.user;
     if (!user) {
-      // 未登录 → 跳回首页
-      window.location.href = '/';
+      // 本地设置（API Key、模型、界面）不依赖登录。
+      renderAccountGuest();
       return;
     }
 

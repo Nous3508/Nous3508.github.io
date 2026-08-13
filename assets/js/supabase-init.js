@@ -28,6 +28,25 @@ try {
 
 // -------- 认证工具 --------
 const Auth = {
+  /** 登录前确认远端项目仍可访问，避免跳转到失效域名。 */
+  async checkAvailability(timeoutMs = 5000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      await fetch(`${SUPABASE_URL}/auth/v1/health`, {
+        method: 'GET',
+        mode: 'no-cors',
+        cache: 'no-store',
+        signal: controller.signal
+      });
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      clearTimeout(timer);
+    }
+  },
+
   /** 获取当前登录用户 */
   async getUser() {
     if (!supabaseClient) return { data: { user: null } };
@@ -52,13 +71,18 @@ const Auth = {
 
   /** GitHub 登录 */
   async signInWithGitHub() {
-    if (!supabaseClient) return { error: new Error('Supabase not initialized') };
-    return supabaseClient.auth.signInWithOAuth({
+    if (!supabaseClient) throw new Error('Supabase not initialized');
+    if (!(await this.checkAvailability())) {
+      throw new Error('登录服务暂时不可用；本地设置仍可正常使用。');
+    }
+    const result = await supabaseClient.auth.signInWithOAuth({
       provider: 'github',
       options: {
         redirectTo: window.location.origin + '/account/'
       }
     });
+    if (result.error) throw result.error;
+    return result;
   },
 
   /** 退出登录 */

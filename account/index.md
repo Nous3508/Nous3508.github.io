@@ -1,18 +1,18 @@
 ---
 layout: default
-title: Account Settings
-description: "Account settings and bookmark sync status"
+title: Settings
+description: "Local AI settings and optional account sync"
 permalink: /account/
 ---
 <section class="container page-hero" data-aos="fade-up">
   <p class="eyebrow">Account</p>
-  <h1 data-lang-en="Account Settings" data-lang-zh="账户设置">Account Settings</h1>
-  <p class="lead lang-en">Manage your profile and bookmark sync.</p>
-  <p class="lead lang-zh" style="display:none">管理您的个人资料和收藏夹同步。</p>
+  <h1 data-lang-en="Settings" data-lang-zh="设置">Settings</h1>
+  <p class="lead lang-en">Local AI settings are available without signing in. Login only enables cloud sync.</p>
+  <p class="lead lang-zh" style="display:none">无需登录即可使用本地 AI 设置；登录仅用于云端同步。</p>
 </section>
 
 <section class="container">
-  <article class="acct-card" data-aos="fade-up">
+  <article class="acct-card" data-account-only data-aos="fade-up">
     <div class="acct-avatar-row">
       <img id="acct-avatar" class="acct-avatar" src="" alt="avatar">
       <div>
@@ -25,7 +25,7 @@ permalink: /account/
     </div>
   </article>
 
-  <article class="acct-card" data-aos="fade-up" data-aos-delay="60">
+  <article class="acct-card" data-account-only data-aos="fade-up" data-aos-delay="60">
     <h2 data-lang-en="Bookmark Sync" data-lang-zh="收藏夹同步">Bookmark Sync</h2>
     <div class="acct-sync-row">
       <span class="acct-sync-label" data-lang-en="Status:" data-lang-zh="状态：">Status:</span>
@@ -41,7 +41,7 @@ permalink: /account/
     </p>
   </article>
 
-  <article class="acct-card" data-aos="fade-up" data-aos-delay="120">
+  <article class="acct-card" data-account-only data-aos="fade-up" data-aos-delay="120">
     <h2 data-lang-en="Homepage Hero" data-lang-zh="首页文案设置">Homepage Hero</h2>
     <p data-lang-en="Customize your homepage greeting. Saved to your account — only you see it when logged in."
        data-lang-zh="自定义首页欢迎文案。保存到您的账户，仅登录后自己可见。">
@@ -127,7 +127,7 @@ permalink: /account/
     </div>
   </article>
 
-  <article class="acct-card" data-aos="fade-up" data-aos-delay="220">
+  <article class="acct-card" data-account-only data-aos="fade-up" data-aos-delay="220">
     <h2 data-lang-en="Sign Out" data-lang-zh="退出登录">Sign Out</h2>
     <p data-lang-en="Sign out of your account. Local bookmarks will be preserved."
        data-lang-zh="退出登录。本地收藏夹会保留。">
@@ -139,12 +139,17 @@ permalink: /account/
   <!-- ======================================== -->
   <!-- AI 对话设置                              -->
   <!-- ======================================== -->
-  <article class="acct-card" data-aos="fade-up" data-aos-delay="240">
+  <article class="acct-card" id="ai-chat-settings" data-aos="fade-up" data-aos-delay="240">
     <h2 data-lang-en="🤖 AI Chat Settings" data-lang-zh="🤖 AI 对话设置">🤖 AI Chat Settings</h2>
     <p data-lang-en="Configure the AI avatar, local API keys, and default model. API keys never leave this browser."
        data-lang-zh="配置 AI 头像、本地 API Key 和默认模型。API Key 不会离开当前浏览器。">
       Configure the AI avatar, local API keys, and default model. API keys never leave this browser.
     </p>
+    <div class="acct-local-notice" id="acct-local-notice" hidden>
+      <strong data-lang-en="Local settings mode" data-lang-zh="本地设置模式">Local settings mode</strong>
+      <span data-lang-en="You can configure API keys and models without signing in. Cloud sync requires a working login."
+            data-lang-zh="无需登录即可配置 API Key 和模型；只有云同步需要登录。">You can configure API keys and models without signing in. Cloud sync requires a working login.</span>
+    </div>
 
     <!-- AI 头像 -->
     <div class="acct-section">
