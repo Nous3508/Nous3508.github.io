@@ -1,0 +1,37 @@
+<div class="knowledge-space">
+  <a class="knowledge-space-brand" href="/learning/">
+    <span class="knowledge-space-icon">N</span>
+    <span>
+      <strong>Nous 学习知识库</strong>
+      <small>Learning Resources</small>
+    </span>
+  </a>
+
+  <label class="knowledge-search">
+    <span aria-hidden="true">⌕</span>
+    <input id="knowledge-search" type="search" placeholder="搜索目录" autocomplete="off">
+  </label>
+
+  <nav class="knowledge-tree" aria-label="学习区目录">
+    <a class="knowledge-tree-link{% if page.url == '/learning/' %} active{% endif %}" href="/learning/">
+      <span>⌂</span>知识库首页
+    </a>
+
+    <details class="knowledge-tree-group" open>
+      <summary><span class="tree-chevron">›</span><span>⚙</span>机械方向</summary>
+      <div class="knowledge-tree-children">
+        <a class="knowledge-tree-link{% if page.url == '/resources/mechanical/' %} active{% endif %}" href="/resources/mechanical/">机械知识库概览</a>
+        <a class="knowledge-tree-link{% if page.url == '/resources/mechanical/overview/' %} active{% endif %}" href="/resources/mechanical/overview/">0. 机械方向总概括</a>
+        <a class="knowledge-tree-link{% if page.url == '/resources/mechanical/member-path/' %} active{% endif %}" href="/resources/mechanical/member-path/">1. 机械组成员学习路径（含仿真组方案）</a>
+      </div>
+    </details>
+
+    <details class="knowledge-tree-group">
+      <summary><span class="tree-chevron">›</span><span>⌁</span>其他方向</summary>
+      <div class="knowledge-tree-children">
+        <a class="knowledge-tree-link" href="/resources/electrical/">电控方向</a>
+        <a class="knowledge-tree-link" href="/resources/embodied-ai/">具身智能方向</a>
+      </div>
+    </details>
+  </nav>
+</div>
