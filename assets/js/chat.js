@@ -33,9 +33,14 @@
   const moreDropdown = $('chat-more-dropdown');
   const exportMdBtn = $('chat-export-md-btn');
   const exportJsonBtn = $('chat-export-json-btn');
+  const copyMdBtn = $('chat-copy-md-btn');
   const clearBtn = $('chat-clear-btn');
   const expandBtn = $('chat-expand-btn');
   const webToggle = $('chat-web-toggle');
+  const historySearch = $('chat-history-search');
+  const connectionStatus = $('chat-connection-status');
+  const welcomeStatus = $('chat-welcome-status');
+  const draftStatus = $('chat-draft-status');
 
   // ==================== 状态 ====================
   const state = {
@@ -49,6 +54,9 @@
     currentAiContent: '',    // 当前 AI 消息的纯文本缓存
     currentAiReasoning: '',  // 当前 AI 消息的推理文本缓存
     hasReasoningPhase: false, // 是否已收到推理内容
+    wasStopped: false,
+    discardStreamResult: false,
+    afterStreamSettled: null,
     webSearchEnabled: false,
     sidebarCollapsed: false,
     thinkingDepth: 'medium',
@@ -79,6 +87,9 @@
     }
 
     updateDepthUI();
+    updateConfigurationStatus();
+    configureWebSearchControl();
+    updateComposerState();
 
     // 读取 URL 参数 ?q=...
     const params = new URLSearchParams(window.location.search);
@@ -266,6 +277,7 @@
     ChatAPI.apiManager.setConfig({ provider: state.provider, model: '' });
     populateProviders();
     populateModels(providerId);
+    updateConfigurationStatus();
     closeSelectMenus();
   }
 
@@ -274,6 +286,7 @@
     state.model = modelId;
     ChatAPI.apiManager.setConfig({ model: state.model });
     populateModels(state.provider);
+    updateConfigurationStatus();
     closeSelectMenus();
   }
 
@@ -286,11 +299,42 @@
       item.type = 'button';
       item.className = 'chat-select-item' + (id === state.provider ? ' is-active' : '');
       item.dataset.value = id;
-      item.textContent = cfg.name;
+      const configured = !!ChatAPI.apiManager.getKeys()[id]?.key;
+      item.textContent = `${cfg.name}${configured ? '  ✓' : ''}`;
       item.addEventListener('click', () => setProvider(id));
       providerMenu.appendChild(item);
     });
     updateProviderLabel();
+  }
+
+  function updateConfigurationStatus() {
+    const provider = ChatAPI.apiManager.getAllProviders()[state.provider];
+    const configured = !!ChatAPI.apiManager.getKeys()[state.provider]?.key;
+    const providerName = provider?.name || state.provider || 'AI';
+    const modelName = ChatAPI.apiManager.getModels(state.provider).find(model => model.id === state.model)?.name || state.model;
+    const text = configured
+      ? `● ${providerName}${modelName ? ` · ${modelName}` : ''}`
+      : `○ ${providerName} · ${getLangKey() === 'zh' ? '未配置 Key' : 'Key not configured'}`;
+    if (connectionStatus) {
+      connectionStatus.textContent = text;
+      connectionStatus.classList.toggle('is-ready', configured);
+    }
+    if (welcomeStatus) {
+      welcomeStatus.textContent = configured
+        ? (getLangKey() === 'zh' ? `已就绪：${providerName}` : `Ready: ${providerName}`)
+        : (getLangKey() === 'zh' ? `需要先配置 ${providerName} API Key` : `Configure a ${providerName} API key to begin`);
+      welcomeStatus.classList.toggle('is-ready', configured);
+    }
+  }
+
+  function configureWebSearchControl() {
+    if (!webToggle) return;
+    const available = !!getBingSearchConfig().endpoint;
+    webToggle.disabled = !available;
+    webToggle.setAttribute('aria-disabled', String(!available));
+    webToggle.title = available
+      ? (getLangKey() === 'zh' ? '联网搜索' : 'Web search')
+      : (getLangKey() === 'zh' ? '联网搜索尚未配置' : 'Web search is not configured');
   }
 
   function populateModels(providerId) {
@@ -324,9 +368,10 @@
   }
 
   // ==================== 发送消息 ====================
-  async function sendMessage(text) {
+  async function sendMessage(text, options = {}) {
     const q = (text || textarea?.value)?.trim();
     if (!q || state.isStreaming) return;
+    const appendUser = options.appendUser !== false;
 
     // 如果未选择模型，提示
     if (!state.model || !state.provider) {
@@ -338,19 +383,22 @@
     if (welcomeEl) welcomeEl.style.display = 'none';
 
     // 添加用户消息
-    appendMessage('user', q, '');
+    if (appendUser) {
+      const userMessage = ChatState.create('user', q);
+      state.messages.push(userMessage);
+      appendMessage('user', q, '', userMessage.id);
+    }
 
     // 清空输入框
     if (textarea) textarea.value = '';
     autoResizeTextarea();
 
-    // 更新消息历史
-    state.messages.push({ role: 'user', content: q });
-
     // 创建 AI 消息占位
-    const aiMsgEl = appendMessage('ai', '', '');
+    const assistantMessage = ChatState.create('assistant', '');
+    const aiMsgEl = appendMessage('ai', '', '', assistantMessage.id);
     state.currentAiMsgEl = aiMsgEl;
     state.currentAiContent = '';
+    state.wasStopped = false;
 
     // 显示停止按钮
     setStreaming(true);
@@ -401,29 +449,46 @@
       },
       // onDone
       () => {
-        // 完成
-        state.messages.push({ role: 'assistant', content: state.currentAiContent });
+        const suffix = state.wasStopped
+          ? (getLangKey() === 'zh' ? '\n\n> ⏹ 已停止生成' : '\n\n> ⏹ Generation stopped')
+          : '';
+        const finalContent = state.currentAiContent + suffix;
+        if (suffix) updateAiMessage(state.currentAiMsgEl, finalContent);
+        assistantMessage.content = finalContent;
+        if (!state.discardStreamResult) state.messages.push(assistantMessage);
         setStreaming(false);
+        if (!state.discardStreamResult && state.currentAiMsgEl) addMsgActions(state.currentAiMsgEl);
         state.currentAiMsgEl = null;
         state.currentAiContent = '';
         state.currentAiReasoning = '';
+        state.wasStopped = false;
 
-        // 自动保存/更新历史
-        saveSession();
+        if (!state.discardStreamResult) saveSession();
+        const afterSettled = state.afterStreamSettled;
+        state.discardStreamResult = false;
+        state.afterStreamSettled = null;
+        if (afterSettled) afterSettled();
       },
       // onError
       (err) => {
         setStreaming(false);
         // 追加错误信息到 AI 回复中
-        const errorSuffix = `\n\n> ❌ **错误**: ${err.message}`;
+        const friendlyError = ChatAPI.describeError(err, getLangKey());
+        const errorSuffix = `\n\n> ❌ ${friendlyError}`;
         updateAiMessage(state.currentAiMsgEl, state.currentAiContent + errorSuffix);
         // 添加重试按钮
         addRetryButton(state.currentAiMsgEl, textarea?.value || getLastUserMessage());
-        state.messages.push({ role: 'assistant', content: state.currentAiContent + `\n\n[Error: ${err.message}]` });
+        assistantMessage.content = state.currentAiContent + `\n\n[Error: ${friendlyError}]`;
+        state.messages.push(assistantMessage);
+        saveSession();
         state.currentAiMsgEl = null;
         state.currentAiContent = '';
         state.currentAiReasoning = '';
+        const afterSettled = state.afterStreamSettled;
+        state.discardStreamResult = false;
+        state.afterStreamSettled = null;
         console.error('[Chat] API error:', err);
+        if (afterSettled) afterSettled();
       },
       // onReasoning
       (reasoningText) => {
@@ -435,8 +500,11 @@
   }
 
   // ==================== 停止输出 ====================
-  function stopStreaming() {
+  function stopStreaming(options = {}) {
     if (state.abortController) {
+      state.wasStopped = true;
+      state.discardStreamResult = !!options.discard;
+      state.afterStreamSettled = typeof options.afterSettled === 'function' ? options.afterSettled : null;
       state.abortController.abort();
       state.abortController = null;
     }
@@ -447,7 +515,18 @@
     state.isStreaming = streaming;
     if (sendBtn) sendBtn.style.display = streaming ? 'none' : '';
     if (stopBtn) stopBtn.style.display = streaming ? '' : 'none';
-    if (textarea) textarea.disabled = streaming;
+    updateComposerState();
+  }
+
+  function updateComposerState() {
+    const hasText = !!textarea?.value.trim();
+    if (sendBtn) sendBtn.disabled = !hasText || state.isStreaming;
+    if (draftStatus) {
+      const length = textarea?.value.length || 0;
+      draftStatus.textContent = length > 6000
+        ? (getLangKey() === 'zh' ? `内容较长 · ${length} 字符` : `Long prompt · ${length} characters`)
+        : '';
+    }
   }
 
   // ==================== 用户头像（与导航栏一致） ====================
@@ -472,25 +551,36 @@
   }
 
   // ==================== 消息渲染 ====================
-  function appendMessage(role, content, extraClass = '') {
+  function appendMessage(role, content, extraClass = '', messageId = '') {
     if (welcomeEl) welcomeEl.style.display = 'none';
 
     const div = document.createElement('div');
     div.className = `chat-msg chat-msg--${role} ${extraClass}`;
+    if (messageId) div.dataset.messageId = messageId;
 
     const avatar = document.createElement('div');
     avatar.className = 'chat-msg-avatar';
     if (role === 'user') {
       const url = _userAvatarUrl;
       if (url) {
-        avatar.innerHTML = `<img class="nav-avatar-img" src="${url}" alt="avatar" referrerpolicy="no-referrer" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`;
+        const img = document.createElement('img');
+        img.className = 'nav-avatar-img';
+        img.src = url;
+        img.alt = 'avatar';
+        img.referrerPolicy = 'no-referrer';
+        Object.assign(img.style, { width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' });
+        avatar.appendChild(img);
       } else {
         avatar.textContent = '👤';
       }
     } else if (role === 'ai') {
       const aiAvatar = getAiAvatar();
       if (aiAvatar && aiAvatar.startsWith('data:')) {
-        avatar.innerHTML = `<img src="${aiAvatar}" alt="AI" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`;
+        const img = document.createElement('img');
+        img.src = aiAvatar;
+        img.alt = 'AI';
+        Object.assign(img.style, { width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' });
+        avatar.appendChild(img);
       } else {
         avatar.textContent = aiAvatar;
       }
@@ -671,14 +761,7 @@
     retryBtn.className = 'chat-retry-btn';
     retryBtn.textContent = '↻ Retry';
     retryBtn.addEventListener('click', () => {
-      // 删除这条错误消息
-      msgEl.remove();
-      // 从 state 中移除最后一条 assistant 消息
-      if (state.messages.length && state.messages[state.messages.length - 1].role === 'assistant') {
-        state.messages.pop();
-      }
-      // 重新发送
-      sendMessage(lastUserMsg);
+      retryMessage(msgEl, lastUserMsg);
     });
     bubble.appendChild(retryBtn);
   }
@@ -698,18 +781,25 @@
     bubble.appendChild(textarea);
     textarea.focus();
     textarea.select();
+    let cancelled = false;
 
     const saveEdit = () => {
+      if (cancelled) return;
       const newText = textarea.value.trim();
       if (newText && newText !== originalText) {
         bubble.textContent = newText;
-        // 更新 state.messages 中的内容
-        const msgIndex = Array.from(messagesEl.querySelectorAll('.chat-msg--user')).indexOf(msgEl);
-        if (msgIndex >= 0) {
-          const userMsgs = state.messages.filter(m => m.role === 'user');
-          const idx = userMsgs[msgIndex];
-          if (idx) idx.content = newText;
+        state.messages = ChatState.updateContent(state.messages, msgEl.dataset.messageId, newText);
+        if (confirm(getLangKey() === 'zh' ? '从这条消息重新生成后续回答？' : 'Regenerate the conversation from this message?')) {
+          state.messages = ChatState.truncateAfter(state.messages, msgEl.dataset.messageId);
+          const keepIds = new Set(state.messages.map(message => message.id));
+          messagesEl.querySelectorAll('.chat-msg').forEach(el => {
+            if (el.dataset.messageId && !keepIds.has(el.dataset.messageId)) el.remove();
+          });
+          saveSession();
+          sendMessage(newText, { appendUser: false });
+          return;
         }
+        saveSession();
       } else {
         bubble.textContent = originalText;
       }
@@ -724,35 +814,33 @@
         textarea.blur();
       }
       if (e.key === 'Escape') {
+        cancelled = true;
         bubble.textContent = originalText;
         addMsgActions(msgEl);
+        textarea.blur();
       }
     });
   }
 
   /** 删除单条消息 */
   function deleteMessage(msgEl) {
-    const role = msgEl.classList.contains('chat-msg--user') ? 'user' : 'ai';
-    // 从 DOM 移除
+    const messageId = msgEl.dataset.messageId;
+    state.messages = ChatState.remove(state.messages, messageId);
     msgEl.remove();
-    // 从 state.messages 移除 — 找到对应的消息
-    if (role === 'user') {
-      const userEls = messagesEl.querySelectorAll('.chat-msg--user');
-      const idx = Array.from(userEls).indexOf(msgEl);
-      const userMsgs = state.messages.filter(m => m.role === 'user');
-      if (idx >= 0 && userMsgs[idx]) {
-        const realIdx = state.messages.indexOf(userMsgs[idx]);
-        if (realIdx >= 0) state.messages.splice(realIdx, 1);
-      }
-    } else {
-      const aiEls = messagesEl.querySelectorAll('.chat-msg--ai');
-      const idx = Array.from(aiEls).indexOf(msgEl);
-      const aiMsgs = state.messages.filter(m => m.role === 'assistant');
-      if (idx >= 0 && aiMsgs[idx]) {
-        const realIdx = state.messages.indexOf(aiMsgs[idx]);
-        if (realIdx >= 0) state.messages.splice(realIdx, 1);
-      }
-    }
+    saveSession();
+  }
+
+  function retryMessage(msgEl, fallbackPrompt = '') {
+    if (state.isStreaming) return;
+    const retry = ChatState.prepareRetry(state.messages, msgEl.dataset.messageId);
+    const prompt = retry.prompt || fallbackPrompt;
+    if (!prompt) return;
+    state.messages = retry.context;
+    msgEl.parentElement?.querySelectorAll('.chat-msg').forEach(el => {
+      const id = el.dataset.messageId;
+      if (id && !state.messages.some(message => message.id === id)) el.remove();
+    });
+    sendMessage(prompt, { appendUser: false });
   }
 
   /** 为消息添加操作按钮（编辑/删除） */
@@ -781,6 +869,18 @@
     delBtn.addEventListener('click', () => deleteMessage(msgEl));
     actions.appendChild(delBtn);
 
+    const copyBtn = document.createElement('button');
+    copyBtn.className = 'chat-msg-action-btn';
+    copyBtn.textContent = '⧉';
+    copyBtn.title = 'Copy';
+    copyBtn.addEventListener('click', () => {
+      const message = state.messages.find(item => item.id === msgEl.dataset.messageId);
+      navigator.clipboard.writeText(message?.content || '')
+        .then(() => showToast(getLangKey() === 'zh' ? '已复制' : 'Copied'))
+        .catch(() => showToast(getLangKey() === 'zh' ? '复制失败' : 'Copy failed'));
+    });
+    actions.insertBefore(copyBtn, actions.firstChild);
+
     // 如果是 AI 消息且非 streaming 状态，添加重试按钮
     if (role === 'ai' && !state.isStreaming) {
       const retryBtn = document.createElement('button');
@@ -788,15 +888,7 @@
       retryBtn.textContent = '↻';
       retryBtn.title = 'Retry';
       retryBtn.addEventListener('click', () => {
-        const lastUserMsg = getLastUserMessage();
-        if (lastUserMsg) {
-          deleteMessage(msgEl);
-          // 删除对应的 assistant 消息记录
-          if (state.messages.length && state.messages[state.messages.length - 1].role === 'assistant') {
-            state.messages.pop();
-          }
-          sendMessage(lastUserMsg);
-        }
+        retryMessage(msgEl, getLastUserMessage());
       });
       actions.appendChild(retryBtn);
     }
@@ -846,11 +938,10 @@
   // ==================== 对话历史管理 ====================
   function saveSession() {
     const { chatHistory } = ChatAPI;
-    if (state.messages.length < 2) return;
-
     if (state.currentSessionId) {
-      chatHistory.update(state.currentSessionId, state.messages);
-    } else {
+      if (state.messages.length) chatHistory.update(state.currentSessionId, state.messages);
+      else chatHistory.remove(state.currentSessionId);
+    } else if (state.messages.length >= 2) {
       const session = chatHistory.create(state.messages);
       state.currentSessionId = session.id;
     }
@@ -865,15 +956,15 @@
 
     // 清空当前
     clearMessages();
-    state.messages = JSON.parse(JSON.stringify(session.messages));
+    state.messages = ChatState.normalize(JSON.parse(JSON.stringify(session.messages)));
     state.currentSessionId = session.id;
 
     // 重新渲染所有消息
     state.messages.forEach(msg => {
       if (msg.role === 'user') {
-        appendMessage('user', msg.content);
+        appendMessage('user', msg.content, '', msg.id);
       } else if (msg.role === 'assistant') {
-        const el = appendMessage('ai', '');
+        const el = appendMessage('ai', '', '', msg.id);
         updateAiMessage(el, msg.content);
       }
     });
@@ -889,29 +980,38 @@
     const { chatHistory } = ChatAPI;
     chatHistory.remove(sessionId);
     if (state.currentSessionId === sessionId) {
-      state.currentSessionId = null;
+      clearMessages();
     }
     renderSidebarHistory();
   }
 
-  function clearMessages() {
+  function clearMessages(removeHistory = false) {
+    const previousSessionId = state.currentSessionId;
     // 保留 welcome
     messagesEl.querySelectorAll('.chat-msg').forEach(el => el.remove());
     state.messages = [];
     state.currentSessionId = null;
+    if (removeHistory && previousSessionId) ChatAPI.chatHistory.remove(previousSessionId);
     if (welcomeEl) welcomeEl.style.display = '';
   }
 
   function newChat() {
-    if (state.isStreaming) stopStreaming();
-    clearMessages();
+    const reset = () => {
+      clearMessages();
+      textarea?.focus();
+    };
+    if (state.isStreaming) {
+      stopStreaming({ afterSettled: reset });
+      return;
+    }
+    reset();
   }
 
   // ==================== 侧栏历史 ====================
   function renderSidebarHistory() {
     if (!sidebarList) return;
     const { chatHistory } = ChatAPI;
-    const all = chatHistory.getAll();
+    const all = chatHistory.search(historySearch?.value || '');
 
     if (!all.length) {
       sidebarList.innerHTML = '<div class="chat-sidebar-empty" data-lang-en="No history yet" data-lang-zh="暂无历史记录">暂无历史记录</div>';
@@ -925,20 +1025,31 @@
           <span class="chat-sidebar-item-title">${escapeHtml(session.title)}</span>
           <span class="chat-sidebar-item-time">${escapeHtml(formatTime(session.updatedAt || session.createdAt))}</span>
         </div>
-        <button class="chat-sidebar-item-delete" data-id="${escapeHtml(session.id)}" title="Delete">✕</button>
+        <div class="chat-sidebar-item-actions">
+          <button class="chat-sidebar-item-rename" data-id="${escapeHtml(session.id)}" title="Rename">✎</button>
+          <button class="chat-sidebar-item-delete" data-id="${escapeHtml(session.id)}" title="Delete">✕</button>
+        </div>
       </div>
     `).join('');
 
     sidebarList.querySelectorAll('.chat-sidebar-item').forEach(item => {
       item.addEventListener('click', e => {
-        if (e.target.closest('.chat-sidebar-item-delete')) return;
+        if (e.target.closest('.chat-sidebar-item-actions')) return;
         loadSession(item.dataset.id);
+      });
+    });
+    sidebarList.querySelectorAll('.chat-sidebar-item-rename').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const session = chatHistory.getAll().find(item => item.id === btn.dataset.id);
+        const title = prompt(getLangKey() === 'zh' ? '重命名对话' : 'Rename conversation', session?.title || '');
+        if (title && chatHistory.rename(btn.dataset.id, title)) renderSidebarHistory();
       });
     });
     sidebarList.querySelectorAll('.chat-sidebar-item-delete').forEach(btn => {
       btn.addEventListener('click', e => {
         e.stopPropagation();
-        deleteSession(btn.dataset.id);
+        if (confirm(getLangKey() === 'zh' ? '确定删除这条对话？' : 'Delete this conversation?')) deleteSession(btn.dataset.id);
       });
     });
   }
@@ -956,25 +1067,45 @@
     if (!moreDropdown) return;
     const isOpen = moreDropdown.style.display !== 'none';
     moreDropdown.style.display = isOpen ? 'none' : '';
+    moreBtn?.setAttribute('aria-expanded', String(!isOpen));
   }
 
   function closeMoreDropdown() {
     if (moreDropdown) moreDropdown.style.display = 'none';
+    moreBtn?.setAttribute('aria-expanded', 'false');
   }
 
   // ==================== 导出 ====================
+  function serializeChat(format) {
+    const title = ChatAPI.chatHistory.getAll().find(item => item.id === state.currentSessionId)?.title || 'AI Chat';
+    if (format === 'markdown') {
+      let output = `# ${title}\n\n`;
+      state.messages.forEach(msg => {
+        output += `**${msg.role === 'user' ? 'You' : 'AI'}**:\n${msg.content}\n\n---\n\n`;
+      });
+      return output;
+    }
+    return JSON.stringify({ title, exportedAt: new Date().toISOString(), messages: state.messages }, null, 2);
+  }
+
   function exportChat(format) {
     if (!state.messages.length) { showToast('没有可导出的对话'); return; }
-    if (format === 'markdown') {
-      let md = '# AI Chat Export\n\n';
-      state.messages.forEach(msg => {
-        md += `**${msg.role === 'user' ? 'You' : 'AI'}**:\n${msg.content}\n\n---\n\n`;
-      });
-      navigator.clipboard.writeText(md).then(() => showToast('已复制为 Markdown')).catch(() => {});
-    } else {
-      navigator.clipboard.writeText(JSON.stringify(state.messages, null, 2))
-        .then(() => showToast('已复制为 JSON')).catch(() => {});
-    }
+    const content = serializeChat(format);
+    const blob = new Blob([content], { type: format === 'markdown' ? 'text/markdown;charset=utf-8' : 'application/json;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `ai-chat-${new Date().toISOString().slice(0, 10)}.${format === 'markdown' ? 'md' : 'json'}`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 0);
+    showToast(format === 'markdown' ? 'Markdown 已下载' : 'JSON 已下载');
+    closeMoreDropdown();
+  }
+
+  function copyMarkdown() {
+    if (!state.messages.length) { showToast('没有可复制的对话'); return; }
+    navigator.clipboard.writeText(serializeChat('markdown'))
+      .then(() => showToast('已复制 Markdown'))
+      .catch(() => showToast('复制失败，请重试'));
     closeMoreDropdown();
   }
 
@@ -1029,7 +1160,10 @@
     textarea?.addEventListener('keydown', e => {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
     });
-    textarea?.addEventListener('input', autoResizeTextarea);
+    textarea?.addEventListener('input', () => {
+      autoResizeTextarea();
+      updateComposerState();
+    });
 
     providerBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1052,6 +1186,7 @@
     });
 
     webToggle?.addEventListener('click', () => {
+      if (webToggle.disabled) return;
       state.webSearchEnabled = !state.webSearchEnabled;
       webToggle.classList.toggle('chat-web-toggle--active', state.webSearchEnabled);
     });
@@ -1081,6 +1216,16 @@
     sidebarToggle?.addEventListener('click', toggleSidebar);
     sidebarToggleMobile?.addEventListener('click', toggleSidebar);
     sidebarNewBtn?.addEventListener('click', newChat);
+    historySearch?.addEventListener('input', renderSidebarHistory);
+    document.querySelectorAll('.chat-starter').forEach(button => {
+      button.addEventListener('click', () => {
+        const promptText = getLangKey() === 'zh' ? button.dataset.promptZh : button.dataset.promptEn;
+        if (textarea) textarea.value = promptText || '';
+        autoResizeTextarea();
+        updateComposerState();
+        textarea?.focus();
+      });
+    });
 
     moreBtn?.addEventListener('click', toggleMoreDropdown);
     document.addEventListener('click', closeMoreDropdown);
@@ -1089,8 +1234,21 @@
 
     exportMdBtn?.addEventListener('click', () => exportChat('markdown'));
     exportJsonBtn?.addEventListener('click', () => exportChat('json'));
+    copyMdBtn?.addEventListener('click', copyMarkdown);
+    window.addEventListener('apikey:saved', () => {
+      populateProviders();
+      updateConfigurationStatus();
+    });
     clearBtn?.addEventListener('click', () => {
-      if (state.messages.length && confirm('确定清空当前对话？')) newChat();
+      if (state.messages.length && confirm('确定清空当前对话？')) {
+        const clearCurrent = () => {
+          clearMessages(true);
+          renderSidebarHistory();
+          textarea?.focus();
+        };
+        if (state.isStreaming) stopStreaming({ discard: true, afterSettled: clearCurrent });
+        else clearCurrent();
+      }
       closeMoreDropdown();
     });
   }

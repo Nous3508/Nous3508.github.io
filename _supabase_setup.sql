@@ -91,10 +91,16 @@ CREATE TABLE IF NOT EXISTS chat_settings (
   avatar_data     TEXT DEFAULT '',
   avatar_type     TEXT DEFAULT 'emoji',
   default_provider TEXT DEFAULT 'deepseek',
-  default_model   TEXT DEFAULT 'deepseek-chat',
-  api_keys        JSONB DEFAULT '{}',
+  default_model   TEXT DEFAULT 'deepseek-v4-flash',
   updated_at      TIMESTAMPTZ DEFAULT now()
 );
+
+-- 旧版本曾把第三方 API Key 明文同步到云端。运行本脚本会清理该遗留列。
+ALTER TABLE chat_settings DROP COLUMN IF EXISTS api_keys;
+
+UPDATE chat_settings
+SET default_model = 'deepseek-v4-flash'
+WHERE default_model IN ('deepseek-chat', 'deepseek-reasoner');
 
 -- 6.1 创建索引
 CREATE INDEX IF NOT EXISTS idx_chat_settings_user

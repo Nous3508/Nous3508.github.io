@@ -44,7 +44,12 @@
     const preview = $('chat-avatar-preview');
     if (!preview) return;
     if (currentAvatarType === 'upload' && currentAvatarData && currentAvatarData.startsWith('data:')) {
-      preview.innerHTML = `<img src="${currentAvatarData}" alt="AI" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`;
+      preview.textContent = '';
+      const img = document.createElement('img');
+      img.src = currentAvatarData;
+      img.alt = 'AI';
+      Object.assign(img.style, { width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' });
+      preview.appendChild(img);
     } else {
       preview.textContent = currentAvatarData || '🤖';
     }
@@ -309,15 +314,13 @@
     statusEl.textContent = 'Syncing...';
 
     try {
-      const apiKeys = ChatAPI.apiManager.getKeys();
       const savedConfig = ChatAPI.apiManager.getConfig();
 
       await ChatSettingsAPI.save({
         avatar_data: currentAvatarData,
         avatar_type: currentAvatarType,
         default_provider: savedConfig.provider || 'deepseek',
-        default_model: savedConfig.model || 'deepseek-chat',
-        api_keys: apiKeys
+        default_model: savedConfig.model || 'deepseek-v4-flash'
       });
 
       showSyncStatus('✅ Synced to cloud!', 'ok');
@@ -348,18 +351,9 @@
       if (data.default_provider || data.default_model) {
         ChatAPI.apiManager.setConfig({
           provider: data.default_provider || 'deepseek',
-          model: data.default_model || ''
+          model: ['deepseek-chat', 'deepseek-reasoner'].includes(data.default_model) ? 'deepseek-v4-flash' : (data.default_model || '')
         });
         populateDefaultProvider();
-      }
-
-      // 恢复 API Keys（手动）
-      if (data.api_keys && typeof data.api_keys === 'object') {
-        const keys = data.api_keys;
-        Object.keys(keys).forEach(k => {
-          ChatAPI.apiManager.setKey(k, keys[k]);
-        });
-        renderApiKeyList();
       }
 
       showSyncStatus('✅ Pulled from cloud!', 'ok');
@@ -407,6 +401,15 @@
 
     // 保存 API Key
     $('acct-api-save-btn')?.addEventListener('click', saveCurrentApiKey);
+    $('acct-api-key-toggle')?.addEventListener('click', () => {
+      const input = $('acct-api-key-input');
+      const toggle = $('acct-api-key-toggle');
+      if (!input || !toggle) return;
+      const showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      toggle.textContent = showing ? '显示' : '隐藏';
+      toggle.setAttribute('aria-label', showing ? 'Show API key' : 'Hide API key');
+    });
 
     // API Key 输入框回车保存
     const keyInput = $('acct-api-key-input');
@@ -440,6 +443,13 @@
       const key = $('acct-custom-key')?.value?.trim();
       const models = $('acct-custom-models')?.value?.trim();
       if (!name || !baseUrl || !key || !models) { alert('请填写所有字段'); return; }
+      try {
+        const url = new URL(baseUrl);
+        if (url.protocol !== 'https:' && url.hostname !== 'localhost') throw new Error('HTTPS required');
+      } catch {
+        showSyncStatus('请填写有效的 HTTPS Base URL', 'err');
+        return;
+      }
       ChatAPI.apiManager.addCustomProvider(name, baseUrl, key, models);
       renderApiKeyList();
       $('acct-custom-name').value = '';

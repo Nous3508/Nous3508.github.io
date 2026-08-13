@@ -292,8 +292,7 @@ const ChatSettingsAPI = {
       avatar_data: settings.avatar_data || '',
       avatar_type: settings.avatar_type || 'emoji',
       default_provider: settings.default_provider || 'deepseek',
-      default_model: settings.default_model || 'deepseek-chat',
-      api_keys: settings.api_keys || {},
+      default_model: settings.default_model || 'deepseek-v4-flash',
       updated_at: new Date().toISOString()
     };
 

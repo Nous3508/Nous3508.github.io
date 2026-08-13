@@ -141,9 +141,9 @@ permalink: /account/
   <!-- ======================================== -->
   <article class="acct-card" data-aos="fade-up" data-aos-delay="240">
     <h2 data-lang-en="🤖 AI Chat Settings" data-lang-zh="🤖 AI 对话设置">🤖 AI Chat Settings</h2>
-    <p data-lang-en="Configure AI avatar, API keys, and default models. Settings are stored locally and can be synced to the cloud."
-       data-lang-zh="配置 AI 头像、API Key 和默认模型。设置存储在本地，可同步到云端。">
-      Configure AI avatar, API keys, and default models. Settings are stored locally and can be synced to the cloud.
+    <p data-lang-en="Configure the AI avatar, local API keys, and default model. API keys never leave this browser."
+       data-lang-zh="配置 AI 头像、本地 API Key 和默认模型。API Key 不会离开当前浏览器。">
+      Configure the AI avatar, local API keys, and default model. API keys never leave this browser.
     </p>
 
     <!-- AI 头像 -->
@@ -179,6 +179,10 @@ permalink: /account/
          data-lang-zh="选择提供商，查看可用模型，然后填写 API Key。">
         Select a provider, view its models, and enter your API key.
       </p>
+      <p class="acct-hint acct-key-privacy" data-lang-en="Keys are stored only in this browser. Use a limited, revocable key and avoid saving one on a shared computer."
+         data-lang-zh="Key 仅保存在当前浏览器。请使用低额度、可撤销的 Key，不要在公共电脑保存。">
+        Keys are stored only in this browser. Use a limited, revocable key and avoid saving one on a shared computer.
+      </p>
 
       <!-- 提供商选择行 -->
       <div class="acct-inline-row acct-api-picker">
@@ -197,6 +201,7 @@ permalink: /account/
       <!-- API Key 输入 -->
       <div class="acct-inline-row acct-api-key-row" style="margin-top:12px">
         <input type="password" id="acct-api-key-input" class="acct-api-input" placeholder="sk-..." style="flex:2">
+        <button id="acct-api-key-toggle" type="button" class="acct-btn" aria-label="Show API key" title="显示或隐藏 Key">显示</button>
         <button id="acct-api-save-btn" class="acct-btn acct-btn--primary" data-lang-en="💾 Save Key" data-lang-zh="💾 保存 Key">💾 保存 Key</button>
       </div>
       <div id="acct-api-key-status" class="acct-api-key-status"></div>
@@ -262,9 +267,9 @@ permalink: /account/
     <!-- 云端同步 -->
     <div class="acct-section">
       <label class="acct-label" data-lang-en="Cloud Sync" data-lang-zh="云端同步">Cloud Sync</label>
-      <p class="acct-hint" data-lang-en="Your chat settings (avatar, model prefs) can be synced to the cloud. API keys are only pushed/pulled manually."
-         data-lang-zh="对话设置（头像、模型偏好等）可同步到云端。API Key 需要手动上传/拉取。">
-        Your chat settings (avatar, model prefs) can be synced to the cloud. API keys are only pushed/pulled manually.
+      <p class="acct-hint" data-lang-en="Only your avatar and model preferences are synced. API keys always remain in this browser."
+         data-lang-zh="仅同步头像和模型偏好。API Key 始终只保存在当前浏览器。">
+        Only your avatar and model preferences are synced. API keys always remain in this browser.
       </p>
       <div class="acct-sync-actions">
         <button class="acct-btn" id="acct-chat-push-btn" data-lang-en="☁️ Push to Cloud" data-lang-zh="☁️ 推送到云端">☁️ Push to Cloud</button>

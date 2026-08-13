@@ -17,11 +17,10 @@
       baseUrl: 'https://api.deepseek.com/v1',
       apiType: 'openai',
       models: [
-        { id: 'deepseek-chat', name: 'DeepSeek V4 Flash ⚡' },
-        { id: 'deepseek-reasoner', name: 'DeepSeek R1 (Reasoner)' },
+        { id: 'deepseek-v4-flash', name: 'DeepSeek V4 Flash ⚡' },
         { id: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro' }
       ],
-      defaultModel: 'deepseek-chat'
+      defaultModel: 'deepseek-v4-flash'
     },
     siliconflow: {
       name: 'SiliconFlow',
@@ -162,6 +161,27 @@
   const STORAGE_CONFIG = 'nous_chat_config';
   const STORAGE_HISTORY = 'nous_chat_history';
 
+  function describeError(error, lang = 'zh') {
+    const raw = String(error?.message || error || '').toLowerCase();
+    const zh = lang === 'zh';
+    if (/401|403|unauthor|invalid.*key|authentication/.test(raw)) {
+      return zh ? 'API Key 无效或已过期，请到设置页更新 Key。' : 'The API key is invalid or expired. Update it in settings.';
+    }
+    if (/429|rate.?limit|too many/.test(raw)) {
+      return zh ? '请求过于频繁，请稍等片刻后重试。' : 'Too many requests. Wait a moment and try again.';
+    }
+    if (/quota|balance|credit|insufficient/.test(raw)) {
+      return zh ? '账户额度或余额不足，请前往服务商控制台检查。' : 'The provider account has insufficient quota or balance.';
+    }
+    if (/model.*(not found|invalid)|unknown model|404/.test(raw)) {
+      return zh ? '当前模型不可用，请在设置中选择其他模型。' : 'This model is unavailable. Choose another model in settings.';
+    }
+    if (/failed to fetch|network|cors|load failed/.test(raw)) {
+      return zh ? '网络请求失败，可能是网络连接或浏览器跨域限制。' : 'The request failed because of the network or browser CORS restrictions.';
+    }
+    return zh ? `服务请求失败：${error?.message || error}` : `Provider request failed: ${error?.message || error}`;
+  }
+
   // ==================== API Manager ====================
   const apiManager = {
     /** 获取所有保存的 API Key */
@@ -197,7 +217,12 @@
     /** 获取当前配置（模型、温度等） */
     getConfig() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_CONFIG) || '{}');
+        const config = JSON.parse(localStorage.getItem(STORAGE_CONFIG) || '{}');
+        if (config.provider === 'deepseek' && ['deepseek-chat', 'deepseek-reasoner'].includes(config.model)) {
+          config.model = 'deepseek-v4-flash';
+          localStorage.setItem(STORAGE_CONFIG, JSON.stringify(config));
+        }
+        return config;
       } catch { return {}; }
     },
 
@@ -320,20 +345,21 @@
         return null;
       }
 
-      const isReasoner = model.includes('reasoner') || model.includes('r1') || model.includes('o3') || model.includes('o4');
+      const isReasoner = model.startsWith('deepseek-v4') || model.includes('reasoner') || model.includes('r1') || model.includes('o3') || model.includes('o4');
       const effort = reasoningEffort || 'medium';
 
       const body = {
         model,
-        messages,
+        messages: messages.map(({ role, content }) => ({ role, content })),
         stream: true,
         temperature: temperature ?? 0.7
       };
 
-      // DeepSeek 系列思考模式需要 extra_body 参数
+      // DeepSeek 系列思考模式
       if (isReasoner && (provider === 'deepseek' || provider.startsWith('custom_'))) {
         body.reasoning_effort = effort;
-        body.extra_body = { thinking: { type: 'enabled' } };
+        body.thinking = { type: 'enabled' };
+        delete body.temperature;
       }
 
       // 如果提供商是 DeepSeek，添加 system prompt（非 reasoning 模型才加）
@@ -440,13 +466,19 @@
       if (systemInstruction) body.system_instruction = systemInstruction;
       if (temperature != null) body.generationConfig = { temperature };
 
-      const url = `${baseUrl}/models/${model}:streamGenerateContent?key=${encodeURIComponent(apiKey)}`;
+      const url = `${baseUrl}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`;
 
-      this._fetchGoogleSSE(url, {
+      this._fetchSSE(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
         body: JSON.stringify(body)
-      }, abortController, onChunk, onDone, onError);
+      }, abortController, onChunk, onDone, onError, (parsed) => {
+        const parts = parsed.candidates?.[0]?.content?.parts || [];
+        return parts.map(part => part.text || '').join('') || null;
+      });
 
       return abortController;
     },
@@ -541,6 +573,18 @@
                 const text = parseFn ? parseFn(parsed) : parsed;
                 if (text) { if (onChunk) onChunk(text); }
               } catch { /* 忽略 */ }
+            }
+          }
+
+          const finalLine = buffer.trim();
+          if (finalLine.startsWith('data:')) {
+            const data = finalLine.slice(5).trim();
+            if (data && data !== '[DONE]') {
+              try {
+                const parsed = JSON.parse(data);
+                const text = parseFn ? parseFn(parsed) : parsed;
+                if (text && onChunk) onChunk(text);
+              } catch { /* ignore incomplete final event */ }
             }
           }
 
@@ -657,13 +701,19 @@
     /** 获取所有历史对话列表 */
     getAll() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_HISTORY) || '[]');
+        const value = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || '[]');
+        return Array.isArray(value) ? value : [];
       } catch { return []; }
     },
 
     /** 保存整个历史列表 */
     saveAll(list) {
-      localStorage.setItem(STORAGE_HISTORY, JSON.stringify(list));
+      try {
+        localStorage.setItem(STORAGE_HISTORY, JSON.stringify(list));
+        return true;
+      } catch {
+        return false;
+      }
     },
 
     /** 创建新对话 */
@@ -690,11 +740,30 @@
       if (found) {
         found.messages = messages;
         found.updatedAt = new Date().toISOString();
-        if (messages.length >= 2) {
+        if (messages.length >= 2 && !found.titleEdited) {
           found.title = this._generateTitle(messages);
         }
         this.saveAll(list);
       }
+    },
+
+    /** 手动重命名对话；后续自动保存不再覆盖标题 */
+    rename(id, title) {
+      const nextTitle = String(title || '').trim().slice(0, 80);
+      if (!nextTitle) return false;
+      const list = this.getAll();
+      const found = list.find(s => s.id === id);
+      if (!found) return false;
+      found.title = nextTitle;
+      found.titleEdited = true;
+      found.updatedAt = new Date().toISOString();
+      return this.saveAll(list);
+    },
+
+    search(query) {
+      const needle = String(query || '').trim().toLocaleLowerCase();
+      if (!needle) return this.getAll();
+      return this.getAll().filter(session => String(session.title || '').toLocaleLowerCase().includes(needle));
     },
 
     /** 删除对话 */
@@ -716,6 +785,6 @@
   };
 
   // ==================== 导出全局接口 ====================
-  window.ChatAPI = { PROVIDERS, apiManager, chatAPI, chatHistory };
+  window.ChatAPI = { PROVIDERS, apiManager, chatAPI, chatHistory, describeError };
 
 })();
