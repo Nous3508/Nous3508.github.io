@@ -591,6 +591,9 @@
     const bubble = document.createElement('div');
     bubble.className = 'chat-msg-bubble';
 
+    const body = document.createElement('div');
+    body.className = 'chat-msg-body';
+
     if (role === 'user') {
       bubble.textContent = content;
     } else if (role === 'system') {
@@ -600,19 +603,16 @@
       bubble.innerHTML = '';
     }
 
+    body.appendChild(bubble);
     div.appendChild(avatar);
-    div.appendChild(bubble);
+    div.appendChild(body);
 
     // 添加时间戳
     if (role === 'user' || role === 'ai') {
       const time = document.createElement('div');
       time.className = 'chat-msg-time';
       time.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      if (role === 'user') {
-        div.appendChild(time);
-      } else {
-        div.insertBefore(time, div.firstChild);
-      }
+      body.appendChild(time);
     }
 
     messagesEl.appendChild(div);
@@ -893,7 +893,7 @@
       actions.appendChild(retryBtn);
     }
 
-    msgEl.appendChild(actions);
+    (msgEl.querySelector('.chat-msg-body') || msgEl).appendChild(actions);
   }
 
   // ==================== 推理内容显示 ====================
@@ -928,11 +928,27 @@
   /** 推理阶段结束，将推理块标记为已完成 */
   function finalizeReasoning(msgEl) {
     if (!msgEl) return;
+    const reasoningBlock = msgEl.querySelector('.chat-msg-reasoning');
     const header = msgEl.querySelector('.chat-reasoning-header');
     if (header) {
       const span = header.querySelector('span:last-child');
       if (span) span.textContent = '已完成思考';
+      header.setAttribute('role', 'button');
+      header.setAttribute('tabindex', '0');
+      header.setAttribute('aria-expanded', 'false');
+      const toggle = () => {
+        const collapsed = reasoningBlock?.classList.toggle('is-collapsed');
+        header.setAttribute('aria-expanded', String(!collapsed));
+      };
+      header.addEventListener('click', toggle);
+      header.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          toggle();
+        }
+      });
     }
+    reasoningBlock?.classList.add('is-complete', 'is-collapsed');
   }
 
   // ==================== 对话历史管理 ====================

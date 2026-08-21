@@ -1,8 +1,8 @@
 ---
 layout: knowledge
-title: 机械方向认知与细分发展路线
+title: 机械方向总概括
 description: 从“会画图”走向“能解决工程问题”，认识机械方向的能力结构、细分路线与选择方法。
-permalink: /resources/mechanical/overview/
+permalink: /resources/mechanical/
 knowledge_section: mechanical
 doc_index: "文档 00 · 方向地图"
 source_label: 根据《0.机械方向总概括》整理
@@ -11,6 +11,7 @@ source_label: 根据《0.机械方向总概括》整理
 **从“会画图”走向“能解决工程问题”**
 
 # 使用这份文档前，先建立一个正确认识
+{: #section-foundation }
 
 机械设计并不是一个单一方向。“机械”更像一组底层工程能力：把需求转化为结构，完成运动与受力设计，选择材料和标准件，考虑制造与装配，再通过测试和仿真不断修改。
 
@@ -23,6 +24,7 @@ source_label: 根据《0.机械方向总概括》整理
 |岗位角色|机械设计工程师、CAE工程师、研发工程师、工艺工程师、系统集成工程师……|
 
 ## T型能力：机械本科生更合理的成长结构
+{: #section-t-ability }
 
 |横向基础：SolidWorks/Creo → 工程图 → 机械原理 → 机械设计 → 材料与制造 → 公差配合 → 标准件 → 装配调试 → 基础力学。<br>纵向专长：从一个具体方向持续深入，例如机器人关节、结构CAE、CFD热管理、半导体精密机械、医疗机器人等。|
 |---|
@@ -58,6 +60,7 @@ source_label: 根据《0.机械方向总概括》整理
 
 
 # 一、机械设计本体与机器人结构路线
+{: #section-design-robotics }
 
 这组方向离“机械设计”最直接，核心竞争力是机构、结构、传动、标准件、制造和装配能力。
 
@@ -122,6 +125,7 @@ source_label: 根据《0.机械方向总概括》整理
 **更适合：**喜欢机构创新和小尺度复杂机械的人。
 
 # 二、高端装备与精密机械路线
+{: #section-precision }
 
 7. **半导体设备机械设计**
 
@@ -194,6 +198,7 @@ source_label: 根据《0.机械方向总概括》整理
 **更适合：**喜欢机器人，但希望落地到非结构化真实环境的人。
 
 # 三、汽车与新能源汽车路线
+{: #section-vehicle-energy }
 
 14. **汽车底盘与悬架设计**
 
@@ -236,6 +241,7 @@ source_label: 根据《0.机械方向总概括》整理
 **更适合：**喜欢仿真和力学分析，不想把主要时间放在CAD画图的人。
 
 # 四、CAE、力学与仿真路线
+{: #section-cae }
 
 CAE不是“会点软件”。真正的壁垒来自力学模型、边界条件、材料模型、网格和实验验证。
 
@@ -330,6 +336,7 @@ CAE不是“会点软件”。真正的壁垒来自力学模型、边界条件�
 **更适合：**喜欢材料、机械和力学交叉的硬核问题。
 
 # 五、航空航天与低空飞行器路线
+{: #section-aerospace }
 
 27. **航空航天结构设计**
 
@@ -362,6 +369,7 @@ CAE不是“会点软件”。真正的壁垒来自力学模型、边界条件�
 **更适合：**对极端可靠性和特殊机械机构感兴趣，通常更适合读研的人。
 
 # 六、医学与机械交叉路线
+{: #section-medical }
 
 30. **医疗器械机械设计**
 
@@ -434,6 +442,7 @@ CAE不是“会点软件”。真正的壁垒来自力学模型、边界条件�
 **更适合：**喜欢CAD/CAE与医学影像结合的人。
 
 # 七、先进制造与工艺路线
+{: #section-manufacturing }
 
 37. **增材制造 / 3D打印**
 
@@ -476,6 +485,7 @@ CAE不是“会点软件”。真正的壁垒来自力学模型、边界条件�
 **更适合：**希望成为懂制造的产品/机械研发工程师的人。
 
 # 八、计算设计与机械软件化路线
+{: #section-computational }
 
 41. **拓扑优化与结构优化**
 
@@ -518,6 +528,7 @@ CAE不是“会点软件”。真正的壁垒来自力学模型、边界条件�
 **更适合：**喜欢系统层面、机械与软件交叉的人。
 
 # 九、机电一体化与机器人控制交叉路线
+{: #section-mechatronics }
 
 45. **机电一体化机械工程师**
 
@@ -550,6 +561,7 @@ CAE不是“会点软件”。真正的壁垒来自力学模型、边界条件�
 **更适合：**机械基础扎实，同时对数学和编程有兴趣的人。
 
 # 十、小众但高壁垒的机械方向
+{: #section-niche }
 
 48. **液压系统设计**
 
@@ -647,6 +659,7 @@ CAE不是“会点软件”。真正的壁垒来自力学模型、边界条件�
 - 想试计算设计：用SolidWorks API、CadQuery或Python自动生成一个参数化系列零件。
 
 # 十二、本科四年的探索与能力建设建议
+{: #section-four-years }
 
 **大一：先把“机械语言”学会**：SolidWorks草图、零件、装配体；认识螺栓、轴承、电机、同步带、丝杆；做3D打印和简单装配。目标是能够独立把一个简单机构从图变成实物。
 
@@ -669,6 +682,7 @@ CAE不是“会点软件”。真正的壁垒来自力学模型、边界条件�
 
 
 # 十三、SolidWorks工程化能力：从“会建模”到“会管理装配体”
+{: #section-solidworks }
 
 ## 机械生修仙层级
 
@@ -805,3 +819,20 @@ CAE不是“会点软件”。真正的壁垒来自力学模型、边界条件�
 
 
 AgroTech智能机械协会 · 机械方向学习与发展参考
+
+# 推荐学习资料
+{: #section-resources }
+
+以下外链保留自网站原有机械学习页，作为内部机械文档的补充资源。
+
+<div class="knowledge-resource-grid">
+  <a href="https://www.bilibili.com/video/BV1AqdUBmE2T/" target="_blank" rel="noopener noreferrer"><span>工程图</span><strong>工程图教程</strong><small>Bilibili ↗</small></a>
+  <a href="https://www.bilibili.com/video/BV1pdK1zPEDY/" target="_blank" rel="noopener noreferrer"><span>机械设计</span><strong>机械设计全套教程</strong><small>Bilibili ↗</small></a>
+  <a href="https://mitocw.ups.edu.ec/courses/mechanical-engineering/2-007-design-and-manufacturing-i-spring-2009/related-resources/drawing_and_sketching/" target="_blank" rel="noopener noreferrer"><span>工程草绘</span><strong>MIT Drawing & Sketching</strong><small>MIT OCW ↗</small></a>
+  <a href="https://www.bilibili.com/video/BV1qP41187Pq/" target="_blank" rel="noopener noreferrer"><span>AutoCAD</span><strong>机械制图入门</strong><small>Bilibili ↗</small></a>
+  <a href="https://www.bilibili.com/video/BV1b741127mm/" target="_blank" rel="noopener noreferrer"><span>AutoCAD</span><strong>CAD 零基础入门</strong><small>Bilibili ↗</small></a>
+  <a href="https://www.solidworks.com/solution/solidworks-academic-curriculum" target="_blank" rel="noopener noreferrer"><span>SolidWorks</span><strong>Academic Curriculum</strong><small>Official ↗</small></a>
+  <a href="https://www.ansys.com/academic/learning-resources" target="_blank" rel="noopener noreferrer"><span>ANSYS</span><strong>Academic Resources</strong><small>Official ↗</small></a>
+  <a href="https://www.bilibili.com/video/BV1U5411H7PZ/" target="_blank" rel="noopener noreferrer"><span>Simulation</span><strong>SolidWorks 有限元分析</strong><small>Bilibili ↗</small></a>
+  <a href="https://grabcad.com/tutorials" target="_blank" rel="noopener noreferrer"><span>CAD 社区</span><strong>GrabCAD Tutorials</strong><small>Community ↗</small></a>
+</div>

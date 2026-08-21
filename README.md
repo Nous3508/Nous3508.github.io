@@ -1,5 +1,35 @@
 # nous3508.github.io - Jekyll + FlexSearch template
 
+## 本地完整预览（Windows）
+
+本项目使用与 GitHub Pages 一致的 Jekyll 环境。预览使用 Ruby 3.2，安装在 `C:\Ruby32-x64`；项目依赖安装在被 Git 忽略的 `vendor/bundle`。
+
+最简单的使用方法：双击项目根目录的 `preview.cmd`。等待终端显示绿色地址后，浏览器会自动打开：
+
+```text
+http://127.0.0.1:4000/
+```
+
+修改源码后，在终端按 `Ctrl+C` 停止预览，再次双击 `preview.cmd` 即可重新构建并查看更新。
+
+也可以在 PowerShell 中运行：
+
+```powershell
+.\preview.ps1
+```
+
+只构建、不启动服务器：
+
+```powershell
+.\preview.ps1 -BuildOnly
+```
+
+如果端口 4000 被占用，可以改用：
+
+```powershell
+.\preview.ps1 -Port 4001
+```
+
 Quick deploy steps:
 1. Create repository `nous3508.github.io` (if not exists).
 2. Upload these files preserving paths:

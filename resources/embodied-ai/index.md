@@ -1,18 +1,21 @@
 ---
-layout: default
-title: 具身智能方向
-description: "ROS2、MoveIt、机器人与具身智能学习资料"
+layout: knowledge
+title: 机械臂运控组学习路径
+description: "对应原来的具身智能学习路径，整理 ROS2、MoveIt、机器人与具身智能学习资料"
 permalink: /resources/embodied-ai/
+knowledge_section: embodied-ai
+doc_index: "机械臂运控组 · 路径概览"
+source_label: 根据原有具身智能方向学习路径整理
 ---
-<section class="container page-hero" data-aos="fade-up">
+<section class="page-hero" data-aos="fade-up">
   <p class="eyebrow">Learning Path</p>
-  <h1>具身智能方向 🤖</h1>
+  <h1>机械臂运控组学习路径 🤖</h1>
   <p class="lead">
-    面向实战的工程路线图：基础学习 → 工程实践 → 理论深化 → 工程落地。
+    对应原来的具身智能学习路径。面向实战的工程路线图：基础学习 → 工程实践 → 理论深化 → 工程落地。
   </p>
 </section>
 
-<section class="container learning-progress-note" data-aos="fade-up" data-aos-delay="60">
+<section class="learning-progress-note" data-aos="fade-up" data-aos-delay="60">
   <div class="learning-note-item">
     <span>方向定位</span>
     <strong>机器人学 + ROS2 + MoveIt + 具身智能</strong>
@@ -27,7 +30,7 @@ permalink: /resources/embodied-ai/
   </div>
 </section>
 
-<section class="container learning-timeline">
+<section class="learning-timeline">
 
   <article class="learning-timeline-item" data-aos="fade-up">
     <div class="learning-step">

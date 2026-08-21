@@ -1,7 +1,7 @@
 ---
 layout: default
 title: 学习资料
-description: "机械方向、电控方向、具身智能方向的学习资料入口"
+description: "机械组、电控组、机械臂运控组学习路径入口"
 permalink: /resources/
 ---
 <section class="container page-hero" data-aos="fade-up">
@@ -18,22 +18,22 @@ permalink: /resources/
 <section class="container resource-grid" data-aos="fade-up" data-aos-delay="80">
   <a class="resource-card resource-mech" href="/resources/mechanical/">
     <div class="resource-icon">⚙️</div>
-    <h2>机械方向</h2>
-    <p>机械设计、结构分析、建模、制造工艺等资料。</p>
+    <h2>机械组学习路径</h2>
+    <p>机械方向总概括、基础设计软件、机械设计入门、ANSYS 与机器人结构设计。</p>
     <span class="resource-link">进入 →</span>
   </a>
 
   <a class="resource-card resource-elec" href="/resources/electrical/">
     <div class="resource-icon">🔌</div>
-    <h2>电控方向</h2>
+    <h2>电控组学习路径</h2>
     <p>单片机、嵌入式、电路、控制系统与硬件开发资料。</p>
     <span class="resource-link">进入 →</span>
   </a>
 
   <a class="resource-card resource-embodied" href="/resources/embodied-ai/">
     <div class="resource-icon">🤖</div>
-    <h2>具身智能方向</h2>
-    <p>ROS2、MoveIt、机器人、感知、规划与控制资料。</p>
+    <h2>机械臂运控组学习路径</h2>
+    <p>对应原来的具身智能学习路径，包含 ROS2、MoveIt、机器人规划与控制资料。</p>
     <span class="resource-link">进入 →</span>
   </a>
 </section>

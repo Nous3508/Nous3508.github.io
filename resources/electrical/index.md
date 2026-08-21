@@ -1,18 +1,21 @@
 ---
-layout: default
-title: 电控方向
-description: "电子信息与自动控制方向学习路径"
+layout: knowledge
+title: 电控组学习路径概览
+description: "从 C 语言、单片机与硬件设计，逐步走向 ROS 协同和完整系统实践。"
 permalink: /resources/electrical/
+knowledge_section: electrical
+doc_index: "电控组 · 路径概览"
+source_label: 根据原有电控方向学习路径整理
 ---
-<section class="container page-hero" data-aos="fade-up">
+<section class="page-hero" data-aos="fade-up">
   <p class="eyebrow">Learning Path</p>
-  <h1>电控方向 🔌</h1>
+  <h1>电控组学习路径 🔌</h1>
   <p class="lead">
     电控组走的是电子信息 + 自动控制方向，核心是嵌入式软硬件开发 + ROS 上位机协同的完整技术链条。
   </p>
 </section>
 
-<section class="container learning-progress-note" data-aos="fade-up" data-aos-delay="60">
+<section class="learning-progress-note" data-aos="fade-up" data-aos-delay="60">
   <div class="learning-note-item">
     <span>方向定位</span>
     <strong>嵌入式软硬件 + ROS 协同</strong>
@@ -27,7 +30,7 @@ permalink: /resources/electrical/
   </div>
 </section>
 
-<section class="container learning-timeline">
+<section class="learning-timeline">
 
   <article class="learning-timeline-item" data-aos="fade-up">
     <div class="learning-step">

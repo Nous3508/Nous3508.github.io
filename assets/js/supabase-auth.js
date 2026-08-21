@@ -73,6 +73,15 @@
         button.title = '需要登录后使用';
       }
     });
+    scrollAccountHashIntoView();
+  }
+
+  function scrollAccountHashIntoView() {
+    if (!window.location.pathname.startsWith('/account/')) return;
+    if (window.location.hash !== '#ai-chat-settings') return;
+    window.setTimeout(() => {
+      document.getElementById('ai-chat-settings')?.scrollIntoView({ block: 'start' });
+    }, 80);
   }
 
   // -------- 登录弹窗 --------
@@ -107,6 +116,11 @@
              data-lang-zh="仅获取您的 GitHub 公开信息。">
             Only your public GitHub profile info will be used.
           </p>
+          <a class="auth-local-settings-link" href="/account/#ai-chat-settings"
+             data-lang-en="Use local AI Chat settings without signing in →"
+             data-lang-zh="不登录，直接进入 AI Chat 本地设置 →">
+            Use local AI Chat settings without signing in →
+          </a>
           <p class="auth-modal-error" id="auth-modal-error" role="alert" hidden></p>
         </div>
       </div>
@@ -244,6 +258,7 @@
 
     // 首页文案设置
     renderHomepageSettings();
+    scrollAccountHashIntoView();
   }
 
   async function updateSyncStatus() {

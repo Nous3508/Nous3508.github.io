@@ -62,13 +62,14 @@
 .nav-links{
   display:flex;
   align-items:center;
-  gap:18px;
+  gap:16px;
 }
 .nav-links a{
   position:relative;
   color:var(--muted);
   font-weight:600;
   padding:8px 0;
+  white-space:nowrap;
   transition: color .2s ease;
 }
 .nav-links a::after{
@@ -101,7 +102,7 @@
 .nav-avatar{
   margin-left:auto;
 }
-.icon-btn, .lang-btn{
+.icon-btn, .lang-btn, .nav-settings-btn{
   border:1px solid var(--border);
   background:var(--card);
   color:var(--text);
@@ -112,7 +113,7 @@
   cursor:pointer;
   transition: transform .2s ease, box-shadow .2s ease;
 }
-.icon-btn:hover, .lang-btn:hover{
+.icon-btn:hover, .lang-btn:hover, .nav-settings-btn:hover{
   transform:translateY(-2px);
   box-shadow: var(--shadow-strong);
 }
@@ -428,6 +429,24 @@
 .nav-login-btn:hover{
   transform:translateY(-2px);
   box-shadow:var(--shadow);
+}
+
+.nav-settings-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:36px;
+  height:36px;
+  padding:0;
+  border-radius:999px;
+  color:var(--muted);
+  font-size:.9rem;
+  font-weight:800;
+  text-decoration:none;
+}
+
+.nav-settings-btn:hover{
+  color:var(--accent-solid);
 }
 
 .nav-avatar{

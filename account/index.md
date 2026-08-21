@@ -11,7 +11,7 @@ permalink: /account/
   <p class="lead lang-zh" style="display:none">无需登录即可使用本地 AI 设置；登录仅用于云端同步。</p>
 </section>
 
-<section class="container">
+<section class="container account-settings-stack">
   <article class="acct-card" data-account-only data-aos="fade-up">
     <div class="acct-avatar-row">
       <img id="acct-avatar" class="acct-avatar" src="" alt="avatar">

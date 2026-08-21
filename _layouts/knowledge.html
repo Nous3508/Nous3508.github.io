@@ -7,12 +7,6 @@ layout: default
   </aside>
 
   <section class="knowledge-document">
-    <div class="knowledge-breadcrumbs" aria-label="面包屑">
-      <a href="/learning/">学习</a><span>›</span>
-      {% if page.knowledge_section == 'mechanical' %}<a href="/resources/mechanical/">机械方向</a><span>›</span>{% endif %}
-      <span>{{ page.title }}</span>
-    </div>
-
     <article class="knowledge-article" id="knowledge-article">
       <header class="knowledge-article-header">
         {% if page.doc_index %}<p class="knowledge-doc-index">{{ page.doc_index }}</p>{% endif %}

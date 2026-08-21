@@ -1981,6 +1981,22 @@ button:focus:not(:focus-visible) {
   opacity:.7;
 }
 
+.auth-local-settings-link{
+  display:inline-flex;
+  justify-content:center;
+  width:100%;
+  margin-top:14px;
+  color:var(--accent-solid);
+  font-size:.86rem;
+  font-weight:800;
+  text-decoration:none;
+}
+
+.auth-local-settings-link:hover{
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+
 /* ==================== 账户页面（ACCOUNT PAGE） ==================== */
 .acct-card{
   padding:28px 30px;
@@ -1990,6 +2006,24 @@ button:focus:not(:focus-visible) {
   background:var(--card);
   box-shadow:var(--shadow);
   backdrop-filter:blur(12px);
+}
+
+#ai-chat-settings{
+  scroll-margin-top:calc(var(--nav-height) + 24px);
+}
+
+.account-settings-stack{
+  display:flex;
+  flex-direction:column;
+}
+
+.account-settings-stack #ai-chat-settings{
+  order:-20;
+}
+
+.account-settings-stack #ai-chat-settings.acct-card{
+  border-color:rgba(142,92,255,.22);
+  background:linear-gradient(135deg,rgba(142,92,255,.1),rgba(35,213,255,.055)),var(--card);
 }
 
 .acct-avatar-row{
@@ -2595,6 +2629,7 @@ button:focus:not(:focus-visible) {
 
 .nav-login-btn,
 .nav-avatar,
+.nav-settings-btn,
 .lang-btn,
 .icon-btn,
 .menu-btn{
