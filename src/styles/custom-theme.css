@@ -1,0 +1,39 @@
+/* ============================================================
+   custom-theme.css — 强调色沿用旧站「紫 → 青」渐变
+   注意：渐变只用于小面积元素（按钮、指示点、下划线），
+   大标题保持纯白，避免低对比度与重影。
+   ============================================================ */
+
+:root {
+	--accent-grad: linear-gradient(135deg, #9b5cff 0%, #23d5ff 100%);
+}
+
+/* 主色实心块（按钮、指示点、进度条）改为渐变填充 */
+.bg-\(--primary\) {
+	background-image: var(--accent-grad);
+}
+
+/* 正文链接：主色文字 + 渐变下划线 */
+.prose a {
+	text-decoration-color: rgb(155 92 255 / 0.5);
+	text-underline-offset: 3px;
+}
+
+.prose a:hover {
+	text-decoration-color: #23d5ff;
+}
+
+/* 小屏：横幅标题按视口收窄，避免被裁切 */
+@media (max-width: 640px) {
+	.banner-title {
+		font-size: clamp(1.5rem, 8vw, 2.4rem) !important;
+		line-height: 1.25 !important;
+	}
+
+	.banner-subtitle {
+		font-size: clamp(0.8rem, 3.4vw, 1rem) !important;
+		max-width: 88vw;
+		white-space: normal;
+		opacity: 1 !important;
+	}
+}
