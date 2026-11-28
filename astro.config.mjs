@@ -241,6 +241,10 @@ export default defineConfig({
 				// 根据页面开关配置过滤sitemap
 				const url = new URL(page);
 				const pathname = url.pathname;
+				// 列表分页页（/2/、/3/…）与第 1 页内容重复，不进 sitemap 避免重复抓取
+				if (/^\/\d+\/?$/.test(pathname)) {
+					return false;
+				}
 				if (pathname === "/dynamic/" && !siteConfig.pages.dynamic) {
 					return false;
 				}
