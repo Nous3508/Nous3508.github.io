@@ -341,3 +341,9 @@ a.card-base:hover,
 :root:not(.dark) .category-bar .category-pill.active {
 	color: #fff;
 }
+
+/* ---------- 11. 实心按钮：深一档渐变，保证白字对比度 ---------- */
+a.bg-\(--primary\),
+button.bg-\(--primary\) {
+	background-image: linear-gradient(135deg, #6f2fe0 0%, #0b8fbd 100%);
+}
