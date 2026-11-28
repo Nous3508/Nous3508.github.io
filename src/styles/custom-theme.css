@@ -582,3 +582,17 @@ html.dark .mobile-menu-drawer {
 		margin-inline: auto;
 	}
 }
+
+/* ---------- 22. 中等屏只留单侧栏 ----------
+   1280–1380px 区间：280+553+280 的三栏让正文只剩 554px，
+   比两侧栏加起来还窄。此区间隐藏右侧栏，把宽度还给正文。 */
+@media (min-width: 1024px) and (max-width: 1380px) {
+	#main-grid {
+		grid-template-columns: 280px minmax(0, 1fr) !important;
+	}
+
+	#right-sidebar-static,
+	#right-sidebar-dynamic {
+		display: none !important;
+	}
+}
