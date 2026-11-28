@@ -560,3 +560,25 @@ html.dark .mobile-menu-drawer {
 		font-size: 15px;
 	}
 }
+
+/* ---------- 21. 正文行宽上限 ----------
+   宽屏下正文列会拉到 900px+（约 56 个汉字/行），超出舒适阅读区间。
+   40em 在 16px 基准下约为 40 个汉字，窄屏时不生效。 */
+/* 模板在 .prose 上挂了 max-w-none!（位于 @layer utilities）。
+   重要声明的层叠顺序是反的：越早的层优先级越高，
+   所以必须把覆盖放进更早的层（base），否则选择器再高也压不住。 */
+@layer base {
+	.prose {
+		max-width: 40em !important;
+	}
+}
+
+/* 宽屏下把整张文章卡片收窄并居中：
+   标题、meta、正文保持同一左边界，也不会在卡片里留下单侧空白。
+   712px = 正文 640px + 左右内边距 36px×2 */
+@media (min-width: 1600px) {
+	#post-container {
+		max-width: 712px;
+		margin-inline: auto;
+	}
+}
