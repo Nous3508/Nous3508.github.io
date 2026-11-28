@@ -6,6 +6,13 @@
 """
 import re
 from collections import Counter, defaultdict
+import sys
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:
+    pass
+
 from pathlib import Path
 
 POSTS = Path("src/content/posts")
