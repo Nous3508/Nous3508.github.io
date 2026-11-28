@@ -1,6 +1,7 @@
 ---
 title: URDF Inspector — 离线 URDF 校验与预览
 published: 2026-11-27
+image: "/assets/images/projects/urdf-inspector.svg"
 description: 单个 HTML 文件即可双击打开的 URDF 校验器，检查关节、连杆、质量、惯量与网格引用，提前发现 RViz 里才会暴露的问题。
 tags: [ROS2, 工具, 前端]
 status: 维护中

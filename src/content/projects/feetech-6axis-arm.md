@@ -1,6 +1,7 @@
 ---
 title: FEETECH 六轴机械臂控制固件
 published: 2026-04-14
+image: "/assets/images/projects/feetech-6axis.svg"
 description: 基于 STM32H723VGT6 的六轴机械臂底层固件，通过 USART10 驱动 FEETECH STS3215 总线舵机，含舵机搜索、状态读取与多层协议封装。
 tags: [STM32, 机械臂, 固件]
 status: 维护中
