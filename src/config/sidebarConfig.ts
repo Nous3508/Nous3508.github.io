@@ -39,10 +39,11 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 		{
 			type: "calendar",
 			enable: true,
-			showTitle: false,
+			// 显示标题，否则这个挂件看不出是什么；热力图在内容集中同一天时没有信息量，先关掉。
+			showTitle: true,
 			position: "sticky",
 			showOnPostPage: false,
-			specificConfig: { calendar: { showHeatmap: true } },
+			specificConfig: { calendar: { showHeatmap: false } },
 		},
 		{
 			type: "sidebarToc",
