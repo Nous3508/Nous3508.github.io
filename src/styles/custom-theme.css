@@ -409,3 +409,26 @@ mark {
 .card-base:has(> a.group) p {
 	line-height: 1.7;
 }
+
+/* ---------- 15. 移动端抽屉 ---------- */
+/* 选中项：淡紫底 + 左侧强调条，替代整块深填充 */
+.mobile-menu-item[data-active="true"] {
+	background: var(--accent-soft) !important;
+	box-shadow: inset 3px 0 0 rgb(155 92 255 / 0.85);
+}
+
+/* 抽屉内的键盘焦点环更克制 */
+.mobile-menu-item:focus-visible {
+	outline: 1px solid var(--accent-line);
+	outline-offset: 1px;
+}
+
+/* 遮罩：略加深并轻微模糊，聚焦抽屉 */
+.mobile-menu-scrim {
+	backdrop-filter: blur(2px);
+	-webkit-backdrop-filter: blur(2px);
+}
+
+#nav-menu-panel:not(.float-panel-closed) .mobile-menu-scrim {
+	background: rgb(6 8 18 / 0.55);
+}
