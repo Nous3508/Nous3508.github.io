@@ -432,3 +432,35 @@ mark {
 #nav-menu-panel:not(.float-panel-closed) .mobile-menu-scrim {
 	background: rgb(6 8 18 / 0.55);
 }
+
+/* ---------- 16. 桌面下拉面板：提高不透明度，保证可读 ----------
+   选择器必须与 navbar.css 的规则同构，否则优先级不足（!important 也救不了）。 */
+html:not([data-wallpaper-mode="none"])[data-has-wallpaper] :is(.dropdown-content, .float-panel),
+html:not([data-wallpaper-mode="none"]) body.wallpaper-transparent :is(.dropdown-content, .float-panel) {
+	background: rgb(255 255 255 / 0.9) !important;
+	border-color: rgb(15 20 40 / 0.1) !important;
+	box-shadow: 0 12px 32px rgb(15 20 40 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.5) !important;
+	backdrop-filter: blur(18px) saturate(150%) !important;
+	-webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+}
+
+:root.dark:not([data-wallpaper-mode="none"])[data-has-wallpaper] :is(.dropdown-content, .float-panel),
+:root.dark:not([data-wallpaper-mode="none"]) body.wallpaper-transparent :is(.dropdown-content, .float-panel) {
+	background: rgb(17 17 22 / 0.9) !important;
+	border-color: rgb(255 255 255 / 0.12) !important;
+	box-shadow: 0 16px 40px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.06) !important;
+}
+
+/* 下拉项：悬停反馈统一 */
+.dropdown-item {
+	transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+}
+
+.dropdown-item:hover {
+	background: var(--accent-soft) !important;
+	color: rgb(220 205 255) !important;
+}
+
+:root:not(.dark) .dropdown-item:hover {
+	color: rgb(88 48 190) !important;
+}
