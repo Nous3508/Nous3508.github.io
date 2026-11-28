@@ -710,9 +710,22 @@ const seriesPosition =
       <div class="mb-4">
         {seriesData && seriesPosition && (
           <div class="flex items-center gap-2 mb-3 text-xs text-50">
-            <span class="text-(--primary) font-medium">{seriesData.seriesName}</span>
+            <a
+              href={url("/series/")}
+              class="text-(--primary) font-medium hover:underline transition-colors"
+            >
+              {seriesData.seriesName}
+            </a>
             <span class="text-30">·</span>
             <span>第 {seriesPosition} 篇</span>
+            {seriesIndex > 0 && seriesPosts[0] && (
+              <a
+                href={getPostUrlBySlug(seriesPosts[0].id)}
+                class="ml-auto text-50 hover:text-(--primary) transition-colors"
+              >
+                回到起点 →
+              </a>
+            )}
           </div>
         )}
         <div class="flex flex-col md:flex-row justify-between gap-4 overflow-hidden w-full">
