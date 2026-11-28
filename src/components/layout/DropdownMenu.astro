@@ -124,6 +124,8 @@ const hasChildren = processedLink.children && processedLink.children.length > 0;
 					}
 				} else if (e.key === 'Escape') {
 					closeDropdown(dropdown, trigger, menu);
+					// 菜单由 :focus-within 打开，不失焦就会被立刻重新展开
+					trigger.blur();
 				}
 			});
 			
@@ -140,7 +142,7 @@ const hasChildren = processedLink.children && processedLink.children.length > 0;
 						items[prevIndex].focus();
 					} else if (e.key === 'Escape') {
 						closeDropdown(dropdown, trigger, menu);
-						trigger.focus();
+						trigger.blur();
 					}
 				});
 			});

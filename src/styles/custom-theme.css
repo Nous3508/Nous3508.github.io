@@ -464,3 +464,18 @@ html:not([data-wallpaper-mode="none"]) body.wallpaper-transparent :is(.dropdown-
 :root:not(.dark) .dropdown-item:hover {
 	color: rgb(88 48 190) !important;
 }
+
+/* ---------- 17. 输入控件焦点环 ----------
+   模板对搜索框用了 outline-0，键盘聚焦时完全没有视觉反馈。 */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+	outline: 2px solid var(--accent-line) !important;
+	outline-offset: 2px;
+	border-color: var(--accent-line) !important;
+}
+
+/* 搜索框外壳同步高亮，光靠 input 自身边框不易察觉 */
+:focus-within > input:focus-visible {
+	border-radius: 8px;
+}
