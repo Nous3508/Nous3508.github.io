@@ -7,27 +7,17 @@ category: "嵌入式"
 series: "电控组"
 seriesOrder: 1
 ---
-Learning Path
-
 电控组走的是电子信息 + 自动控制方向，核心是嵌入式软硬件开发 + ROS 上位机协同的完整技术链条。
 
-方向定位
+| 项目 | 内容 |
+| --- | --- |
+| **方向定位** | 嵌入式软硬件 + ROS 协同 |
+| **核心工具** | STM32 · ESP32 · ROS2 · MAVROS · MoveIt |
+| **最终目标** | 底层实时控制 + 高层智能决策闭环 |
 
-嵌入式软硬件 + ROS 协同
+## 阶段一 · C 语言入门
 
-核心工具
-
-STM32 · ESP32 · ROS2 · MAVROS · MoveIt
-
-最终目标
-
-底层实时控制 + 高层智能决策闭环
-
-01
-
-阶段一 · C 语言入门
-
-## 📖 把编程基础打牢，再进入单片机
+### 📖 把编程基础打牢，再进入单片机
 
 目标：能用 C 语言写出基本程序，理解变量、控制流、函数、数组等核心概念。
 
@@ -44,11 +34,9 @@ STM32 · ESP32 · ROS2 · MAVROS · MoveIt
 - [B站视频：VS Code 配置 C/C++ 环境](https://www.bilibili.com/video/BV1BxeRzXEPu/)
 - [知乎：Code Runner 插件推荐](https://www.zhihu.com/question/410458353)
 
-02
+## 阶段二 · 51 单片机过渡
 
-阶段二 · 51 单片机过渡
-
-## 先从 51 入门，再过渡到 STM32
+### 先从 51 入门，再过渡到 STM32
 
 目标：初步理解 GPIO、中断、定时器、串口这些单片机最核心的底层概念。
 
@@ -64,11 +52,9 @@ STM32 · ESP32 · ROS2 · MAVROS · MoveIt
 - [江协科技官网](https://jiangxiekeji.com/index.html)
 - [江协科技 B站专辑](https://space.bilibili.com/383400717/channel/series)
 
-03
+## 阶段三 · STM32 单片机入门
 
-阶段三 · STM32 单片机入门
-
-## 进入现代单片机开发主战场
+### 进入现代单片机开发主战场
 
 目标：熟悉 STM32 的标准库 / HAL 库开发方式，并能完成外设驱动与基础项目。
 
@@ -85,11 +71,9 @@ STM32 · ESP32 · ROS2 · MAVROS · MoveIt
 - [B站视频：嘉立创EDA PCB 设计课程（可辅助硬件开发）](https://www.bilibili.com/video/BV1fM411Z7cW/)
 - [官方文档：ST STM32 Education](https://www.st.com/content/st_com/en/support/learning/stm32-education.html)
 
-04
+## 阶段四 · 硬件电路设计
 
-阶段四 · 硬件电路设计
-
-## 学会把芯片和外围模块连成系统
+### 学会把芯片和外围模块连成系统
 
 目标：能看懂并搭建基础外围电路，逐步具备简单 PCB 设计能力。
 
@@ -106,11 +90,9 @@ STM32 · ESP32 · ROS2 · MAVROS · MoveIt
 - [B站视频：零基础入门 PCB 设���（大师篇）](https://www.bilibili.com/video/BV1fFAfeZEBE/)
 - [B站视频：嘉立创 EDA 专业版 PCB 设计 100 讲](https://www.bilibili.com/video/BV1wsCrB8ES8/)
 
-05
+## 阶段五 · ROS 上位机协同
 
-阶段五 · ROS 上位机协同
-
-## 把底层控制和上层智能系统接起来
+### 把底层控制和上层智能系统接起来
 
 目标：实现 STM32 / ESP32 与 ROS1/ROS2 的通信和协同控制。
 
@@ -127,11 +109,9 @@ STM32 · ESP32 · ROS2 · MAVROS · MoveIt
 - [B站视频：ROS2 零基础入门](https://www.bilibili.com/video/BV1AudeB6Ebv/)
 - [B站视频：古月居 ROS 入门21讲](https://www.bilibili.com/video/BV1zt411G7Vn/)
 
-06
+## 阶段六 · 项目实践
 
-阶段六 · 项目实践
-
-## 在真实系统里完成闭环
+### 在真实系统里完成闭环
 
 目标：做出能稳定运行的智能车、无人机或机器人系统。
 

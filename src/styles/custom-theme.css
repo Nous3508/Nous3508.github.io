@@ -1,30 +1,251 @@
 /* ============================================================
-   custom-theme.css — 强调色沿用旧站「紫 → 青」渐变
-   注意：渐变只用于小面积元素（按钮、指示点、下划线），
-   大标题保持纯白，避免低对比度与重影。
+   custom-theme.css — Nous 站点视觉精修层
+   原则：不动布局骨架，只调描边、间距、层级、动效与对比度。
+   强调色沿用旧站「紫 #9b5cff → 青 #23d5ff」，仅用于小面积元素。
    ============================================================ */
 
 :root {
 	--accent-grad: linear-gradient(135deg, #9b5cff 0%, #23d5ff 100%);
+	--hairline: rgb(255 255 255 / 0.07);
+	--hairline-strong: rgb(255 255 255 / 0.12);
+	--accent-soft: rgb(155 92 255 / 0.12);
+	--accent-line: rgb(155 92 255 / 0.38);
+	--ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-/* 主色实心块（按钮、指示点、进度条）改为渐变填充 */
-.bg-\(--primary\) {
-	background-image: var(--accent-grad);
+:root:not(.dark) {
+	--hairline: rgb(15 20 40 / 0.07);
+	--hairline-strong: rgb(15 20 40 / 0.12);
+	--accent-soft: rgb(142 92 255 / 0.08);
 }
 
-/* 正文链接：主色文字 + 渐变下划线 */
+/* ---------- 1. 全局细节 ---------- */
+::selection {
+	background: rgb(155 92 255 / 0.28);
+	color: inherit;
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent-line);
+	outline-offset: 2px;
+	border-radius: 6px;
+}
+
+html {
+	scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.001ms !important;
+		transition-duration: 0.001ms !important;
+	}
+}
+
+/* ---------- 2. 卡片：细描边 + 有克制的抬升 ---------- */
+/* 边框与阴影交给 siteConfig.card.border，这里只补交互反馈 */
+.card-base {
+	transition:
+		border-color 0.2s var(--ease-out),
+		transform 0.2s var(--ease-out),
+		box-shadow 0.2s var(--ease-out);
+}
+
+a:hover > .card-base,
+a.card-base:hover,
+.post-card-item:hover .card-base {
+	border-color: var(--accent-line);
+	box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+}
+
+/* ---------- 3. 正文排版 ---------- */
+.prose {
+	line-height: 1.8;
+	letter-spacing: 0.002em;
+}
+
+.prose > * + * {
+	margin-top: 1.05em;
+}
+
+.prose h2 {
+	margin-top: 2.1em;
+	padding-bottom: 0.35em;
+	border-bottom: 1px solid var(--hairline);
+	letter-spacing: -0.01em;
+}
+
+.prose h3 {
+	margin-top: 1.65em;
+	letter-spacing: -0.005em;
+}
+
+.prose p {
+	margin-block: 0.9em;
+}
+
 .prose a {
-	text-decoration-color: rgb(155 92 255 / 0.5);
-	text-underline-offset: 3px;
+	text-decoration: none;
+	border-bottom: 1px solid var(--accent-line);
+	transition: border-color 0.18s var(--ease-out);
 }
 
 .prose a:hover {
-	text-decoration-color: #23d5ff;
+	border-bottom-color: #23d5ff;
 }
 
-/* 小屏：横幅标题按视口收窄，避免被裁切 */
+.prose strong {
+	font-weight: 650;
+}
+
+.prose img {
+	border-radius: 14px;
+	box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+}
+
+.prose blockquote {
+	margin-inline: 0;
+	padding: 0.9em 1.15em;
+	border-left: 3px solid #9b5cff;
+	border-radius: 0 12px 12px 0;
+	background: var(--accent-soft);
+	color: inherit;
+	font-style: normal;
+}
+
+.prose code:not(pre code) {
+	padding: 0.15em 0.42em;
+	border-radius: 6px;
+	background: var(--accent-soft);
+	color: rgb(196 168 255);
+	font-size: 0.9em;
+}
+
+:root:not(.dark) .prose code:not(pre code) {
+	color: rgb(120 70 220);
+}
+
+.prose pre {
+	border: 1px solid var(--hairline);
+	border-radius: 14px;
+}
+
+.prose table {
+	width: 100%;
+	font-size: 0.93em;
+	border-collapse: separate;
+	border-spacing: 0;
+	border: 1px solid var(--hairline);
+	border-radius: 12px;
+	overflow: hidden;
+}
+
+.prose thead th {
+	background: var(--accent-soft);
+	font-weight: 600;
+}
+
+.prose tbody tr:nth-child(even) {
+	background: rgb(255 255 255 / 0.02);
+}
+
+:root:not(.dark) .prose tbody tr:nth-child(even) {
+	background: rgb(15 20 40 / 0.02);
+}
+
+.prose hr {
+	border: 0;
+	border-top: 1px solid var(--hairline);
+}
+
+.prose ul > li::marker,
+.prose ol > li::marker {
+	color: rgb(155 92 255 / 0.75);
+}
+
+/* ---------- 4. 导航与顶栏 ---------- */
+#navbar,
+.navbar {
+	border-bottom: 1px solid var(--hairline);
+}
+
+/* 站名可截断，右侧工具按钮永不被挤出视野 */
+.navbar-title-text {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#navbar .col-start-3 {
+	flex-shrink: 0;
+}
+
+/* ---------- 5. 分类条 ---------- */
+.category-bar {
+	padding: 0.5rem;
+}
+
+.category-bar .btn-regular {
+	border: 1px solid transparent;
+	transition:
+		border-color 0.18s var(--ease-out),
+		background-color 0.18s var(--ease-out);
+}
+
+.category-bar .btn-regular:hover {
+	border-color: var(--accent-line);
+}
+
+/* ---------- 6. 头像卡 ---------- */
+.profile-avatar-image {
+	border-radius: 14px;
+	border: 1px solid var(--hairline-strong);
+}
+
+/* ---------- 7. 表格数字对齐（统计类） ---------- */
+.card-base .text-50,
+.card-base .font-bold {
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 8. 小屏适配 ---------- */
 @media (max-width: 640px) {
+	/* 顶栏：收窄站名，保证搜索/主题/菜单三颗按钮都在 */
+	#navbar a[href="/"] {
+		min-width: 0;
+		max-width: 50vw;
+		padding-inline: 0.5rem;
+	}
+
+	.navbar-title-text {
+		font-size: 0.92rem;
+	}
+
+	#navbar .navbar-logo {
+		width: 1.4rem;
+		height: 1.4rem;
+		margin-right: 0.35rem;
+	}
+
+	/* 分类条：横向滚动，不硬挤 */
+	.category-bar {
+		overflow-x: auto;
+		overflow-y: hidden;
+		-webkit-overflow-scrolling: touch;
+		scrollbar-width: none;
+		mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+		-webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+	}
+
+	.category-bar::-webkit-scrollbar {
+		display: none;
+	}
+
 	.banner-title {
 		font-size: clamp(1.5rem, 8vw, 2.4rem) !important;
 		line-height: 1.25 !important;
@@ -36,4 +257,56 @@
 		white-space: normal;
 		opacity: 1 !important;
 	}
+
+	.prose {
+		line-height: 1.75;
+	}
+
+	.profile-avatar-image {
+		border-radius: 12px;
+	}
+}
+
+/* ---------- 9. 窄屏横向溢出根治 ----------
+   Firefly 的分类条 .scroll-area 在 flex 里缺少 min-width:0，
+   会把整列撑到比视口更宽，导致正文被裁、右侧按钮被挤出屏幕。 */
+#main-grid,
+#content-panel,
+#content-panel-inner,
+.category-bar,
+.category-bar-inner {
+	min-width: 0;
+}
+
+.category-bar {
+	max-width: 100%;
+}
+
+.category-bar .scroll-area {
+	min-width: 0;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scrollbar-width: none;
+}
+
+.category-bar .scroll-area::-webkit-scrollbar {
+	display: none;
+}
+
+/* ---------- 10. 亮色模式对比度 ---------- */
+:root:not(.dark) {
+	--line-divider: rgb(20 24 45 / 0.1);
+	--line-color: rgb(20 24 45 / 0.12);
+}
+
+:root:not(.dark) .card-base {
+	background-color: #fff;
+}
+
+:root:not(.dark) .category-bar .category-pill {
+	color: rgb(32 36 58 / 0.86);
+}
+
+:root:not(.dark) .category-bar .category-pill.active {
+	color: #fff;
 }
