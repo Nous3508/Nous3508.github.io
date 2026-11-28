@@ -596,3 +596,27 @@ html.dark .mobile-menu-drawer {
 		display: none !important;
 	}
 }
+
+/* ---------- 23. 首屏折叠线 ----------
+   横幅 65vh 时 1440×900 只露出 1 张完整卡片。
+   收到 52vh + 卡片垂直内边距略紧后，首屏可露出 2 张完整卡片。
+   用 @layer base + !important 覆盖 layout-styles.css 的 65vh。 */
+@layer base {
+	body.is-home {
+		--banner-height-home: 52vh;
+	}
+
+	html[data-wallpaper-mode="banner"] body.is-home #wallpaper-wrapper {
+		height: 52vh !important;
+	}
+
+	body.is-home .content-panel {
+		--content-top: calc(52vh - 3.5rem) !important;
+	}
+}
+
+/* 卡片垂直内边距收紧（列表页信息不变，只是更紧凑） */
+.post-card-wrapper > div {
+	padding-top: 1rem;
+	padding-bottom: 1rem;
+}
