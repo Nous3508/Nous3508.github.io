@@ -20,6 +20,7 @@ import { initImageLoadFadeIn } from "@/utils/lqip-utils";
 import { initScroll } from "@/utils/scroll-utils";
 import { initThemeListener, initWallpaperMode } from "@/utils/setting-utils";
 import { initScrollEffects } from "@/utils/scroll-effects";
+import { initShortcuts } from "@/utils/shortcuts";
 import { initScrollRestore } from "@/utils/scroll-restore";
 import { setupSwupTransitions } from "@/utils/swup-transitions";
 import { initTouchCodeCopyReveal } from "@/utils/touch-copy-utils";
@@ -33,6 +34,7 @@ export function initLayout(): void {
 
 	initScrollRestore();
 	initScrollEffects();
+	initShortcuts();
 
 	initializeFloatingPanels();
 
