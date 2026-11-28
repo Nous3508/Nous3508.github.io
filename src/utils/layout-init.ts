@@ -19,6 +19,7 @@ import { initIconLoader } from "@/utils/icon-loader";
 import { initImageLoadFadeIn } from "@/utils/lqip-utils";
 import { initScroll } from "@/utils/scroll-utils";
 import { initThemeListener, initWallpaperMode } from "@/utils/setting-utils";
+import { initScrollEffects } from "@/utils/scroll-effects";
 import { initScrollRestore } from "@/utils/scroll-restore";
 import { setupSwupTransitions } from "@/utils/swup-transitions";
 import { initTouchCodeCopyReveal } from "@/utils/touch-copy-utils";
@@ -31,6 +32,7 @@ export function initLayout(): void {
 	window.__fireflyLayoutInit = true;
 
 	initScrollRestore();
+	initScrollEffects();
 
 	initializeFloatingPanels();
 

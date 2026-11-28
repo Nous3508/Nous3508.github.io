@@ -638,3 +638,26 @@ html.dark .mobile-menu-drawer {
 .prose a[target="_blank"]:hover::after {
 	opacity: 1;
 }
+
+/* ---------- 25. 滚动特效 ---------- */
+.reveal {
+	opacity: 0;
+	transform: translateY(14px);
+}
+
+.reveal.is-revealed {
+	opacity: 1;
+	transform: none;
+	transition:
+		opacity 0.55s var(--ease-out),
+		transform 0.55s var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.reveal,
+	.reveal.is-revealed {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+}
