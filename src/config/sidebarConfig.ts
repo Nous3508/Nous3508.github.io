@@ -21,7 +21,8 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 			type: "tags",
 			enable: true,
 			position: "sticky",
-			showOnPostPage: true,
+			// 阅读文章时不显示标签云：29 个标签在正文旁是干扰，列表页仍然展示
+			showOnPostPage: false,
 			specificConfig: { collapseThreshold: 10 },
 		},
 	],
