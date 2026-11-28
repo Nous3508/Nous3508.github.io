@@ -198,6 +198,31 @@ const jsonLd = {
 
 const relatedPosts = await getRelatedPosts(entry, 5);
 const seriesData = await getSeriesPosts(entry);
+
+// 系列内导航优先：学习路径是「阶段一 → 阶段二」的线性阅读，
+// 全局时间顺序在日期相同时不可靠。
+const seriesPosts = seriesData?.posts ?? [];
+const seriesIndex = seriesData?.currentIndex ?? -1;
+const seriesPrevPost = seriesIndex > 0 ? seriesPosts[seriesIndex - 1] : null;
+const seriesNextPost =
+	seriesIndex >= 0 && seriesIndex < seriesPosts.length - 1
+		? seriesPosts[seriesIndex + 1]
+		: null;
+
+const navPrev = seriesPrevPost
+	? { url: getPostUrlBySlug(seriesPrevPost.id), title: seriesPrevPost.data.title }
+	: entry.data.nextSlug
+		? { url: getPostUrlBySlug(entry.data.nextSlug), title: entry.data.nextTitle }
+		: null;
+
+const navNext = seriesNextPost
+	? { url: getPostUrlBySlug(seriesNextPost.id), title: seriesNextPost.data.title }
+	: entry.data.prevSlug
+		? { url: getPostUrlBySlug(entry.data.prevSlug), title: entry.data.prevTitle }
+		: null;
+
+const seriesPosition =
+	seriesData && seriesIndex >= 0 ? `${seriesIndex + 1} / ${seriesPosts.length}` : null;
 ---
 
 <MainGridLayout
@@ -682,42 +707,56 @@ const seriesData = await getSeriesPosts(entry);
 
   {
     siteConfig.post.postNavigation && (
-      <div
-        class="flex flex-col md:flex-row justify-between mb-4 gap-4 overflow-hidden w-full"
-      >
-    <a
-      href={entry.data.nextSlug ? getPostUrlBySlug(entry.data.nextSlug) : url("/")}
-      class="w-full font-bold overflow-hidden active:scale-95"
-    >
-      <div class="btn-card rounded-2xl w-full h-15 max-w-full px-4 flex items-center justify-start! gap-4">
-        <Icon
-          name="material-symbols:chevron-left-rounded"
-          class="text-[2rem] text-(--primary)"
-        />
-        <div class="overflow-hidden transition text-ellipsis whitespace-nowrap max-w-[calc(100%-3rem)] text-black/75 dark:text-white/75">
-          {entry.data.nextTitle || i18n(I18nKey.home)}
-        </div>
-      </div>
-    </a>
+      <div class="mb-4">
+        {seriesData && seriesPosition && (
+          <div class="flex items-center gap-2 mb-3 text-xs text-50">
+            <span class="text-(--primary) font-medium">{seriesData.seriesName}</span>
+            <span class="text-30">·</span>
+            <span>第 {seriesPosition} 篇</span>
+          </div>
+        )}
+        <div class="flex flex-col md:flex-row justify-between gap-4 overflow-hidden w-full">
+          <a
+            href={navPrev ? navPrev.url : url("/")}
+            class="w-full font-bold overflow-hidden active:scale-95 group"
+            aria-label={navPrev ? `上一篇：${navPrev.title}` : "返回首页"}
+          >
+            <div class="btn-card rounded-2xl w-full h-16 max-w-full px-4 flex items-center justify-start! gap-3">
+              <Icon
+                name="material-symbols:chevron-left-rounded"
+                class="text-[2rem] shrink-0 text-(--primary)"
+              />
+              <div class="min-w-0 flex-1">
+                <div class="text-[0.7rem] font-normal text-50 mb-0.5">上一篇</div>
+                <div class="overflow-hidden text-ellipsis whitespace-nowrap text-black/75 dark:text-white/75">
+                  {navPrev ? navPrev.title : i18n(I18nKey.home)}
+                </div>
+              </div>
+            </div>
+          </a>
 
-    <a
-      href={entry.data.prevSlug ? getPostUrlBySlug(entry.data.prevSlug) : url("/")}
-      class="w-full font-bold overflow-hidden active:scale-95"
-    >
-      <div class="btn-card rounded-2xl w-full h-15 max-w-full px-4 flex items-center justify-end! gap-4">
-        <div class="overflow-hidden transition text-ellipsis whitespace-nowrap max-w-[calc(100%-3rem)] text-black/75 dark:text-white/75">
-          {entry.data.prevTitle || i18n(I18nKey.home)}
+          <a
+            href={navNext ? navNext.url : url("/")}
+            class="w-full font-bold overflow-hidden active:scale-95 group"
+            aria-label={navNext ? `下一篇：${navNext.title}` : "返回首页"}
+          >
+            <div class="btn-card rounded-2xl w-full h-16 max-w-full px-4 flex items-center justify-end! gap-3">
+              <div class="min-w-0 flex-1 text-right">
+                <div class="text-[0.7rem] font-normal text-50 mb-0.5">下一篇</div>
+                <div class="overflow-hidden text-ellipsis whitespace-nowrap text-black/75 dark:text-white/75">
+                  {navNext ? navNext.title : i18n(I18nKey.home)}
+                </div>
+              </div>
+              <Icon
+                name="material-symbols:chevron-right-rounded"
+                class="text-[2rem] shrink-0 text-(--primary)"
+              />
+            </div>
+          </a>
         </div>
-        <Icon
-          name="material-symbols:chevron-right-rounded"
-          class="text-[2rem] text-(--primary)"
-        />
-      </div>
-    </a>
       </div>
     )
   }
-
   {
     (siteConfig.post.relatedPosts || siteConfig.post.randomPosts) && (
       <RecommendedPost
