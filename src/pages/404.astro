@@ -37,6 +37,28 @@ import { url } from "@/utils/url-utils";
                 <Icon name="material-symbols:home" class="text-xl" />
                 {i18n(I18nKey.backToHome)}
             </a>
+
+            <!-- 走错路时的下一步：直接搜索或去三个常用入口 -->
+            <form action={url("/search/")} method="get" class="mt-8 w-full max-w-sm">
+                <div class="flex items-center gap-2 rounded-xl border border-black/10 dark:border-white/10 px-3 py-2 text-left focus-within:border-(--primary) transition-colors">
+                    <Icon name="material-symbols:search" class="text-xl text-50 shrink-0" />
+                    <input
+                        type="search"
+                        name="q"
+                        placeholder="搜索文章，例如 STM32"
+                        aria-label="站内搜索"
+                        class="w-full bg-transparent text-sm outline-0 placeholder:text-30"
+                    />
+                    <button type="submit" class="btn-regular rounded-lg px-3 py-1 text-xs shrink-0">搜索</button>
+                </div>
+            </form>
+
+            <div class="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm">
+                <a href={url("/")} class="text-50 hover:text-(--primary) transition-colors">主页</a>
+                <a href={url("/series/")} class="text-50 hover:text-(--primary) transition-colors">学习路径</a>
+                <a href={url("/archive/")} class="text-50 hover:text-(--primary) transition-colors">归档</a>
+                <a href={url("/projects/")} class="text-50 hover:text-(--primary) transition-colors">项目</a>
+            </div>
             
             <!-- 装饰性元素 -->
             <div class="absolute top-4 left-4 opacity-10">
