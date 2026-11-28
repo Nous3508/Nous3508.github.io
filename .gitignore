@@ -53,3 +53,4 @@ package/
 .cache/
 previews/
 .edge-tmp/
+.edge-*/
