@@ -96,9 +96,22 @@ onMount(() => {
 		if (window.pagefind) {
 			initialize();
 		} else {
-			document.addEventListener("pagefindready", initialize, {
-				once: true,
-			});
+			// 事件与轮询双保险：pagefindready 可能在组件挂载前就已派发，
+			// 只监听事件会永久停在未初始化状态（搜索恒为空）。
+			let settled = false;
+			const start = () => {
+				if (settled) return;
+				settled = true;
+				window.clearInterval(pollId);
+				initialize();
+			};
+			const pollId = window.setInterval(() => {
+				if (window.pagefind) start();
+			}, 80);
+			document.addEventListener("pagefindready", start, { once: true });
+			setTimeout(() => {
+				if (!settled) start();
+			}, 4000);
 		}
 	}
 });

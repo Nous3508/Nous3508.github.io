@@ -380,3 +380,32 @@ button.bg-\(--primary\) {
 	background: rgb(10 12 26 / 0.52);
 	border-color: rgb(155 92 255 / 0.6);
 }
+
+/* ---------- 14. 搜索结果 ---------- */
+mark {
+	background: rgb(155 92 255 / 0.18);
+	color: inherit;
+	padding: 0 0.18em;
+	border-radius: 4px;
+}
+
+:root:not(.dark) mark {
+	background: rgb(142 92 255 / 0.14);
+	color: rgb(66 36 140);
+}
+
+/* 结果卡片：悬停时描边与轻微抬升（结构是 .card-base > a.group） */
+.card-base:has(> a.group) {
+	transition:
+		border-color 0.2s var(--ease-out),
+		transform 0.2s var(--ease-out);
+}
+
+.card-base:has(> a.group):hover {
+	border-color: var(--accent-line);
+	transform: translateY(-1px);
+}
+
+.card-base:has(> a.group) p {
+	line-height: 1.7;
+}
