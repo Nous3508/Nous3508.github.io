@@ -665,7 +665,7 @@ function portal(node: HTMLElement) {
         </button>
         <button 
           class="py-3 text-white rounded-xl font-medium active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed hover:brightness-90"
-          style="background-color: {themeColor};"
+          style="background-image: linear-gradient(135deg, #6f2fe0 0%, #0b8fbd 100%);"
           on:click={downloadPoster}
           disabled={!posterImage}
         >
