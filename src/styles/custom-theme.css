@@ -620,3 +620,21 @@ html.dark .mobile-menu-drawer {
 	padding-top: 1rem;
 	padding-bottom: 1rem;
 }
+
+/* ---------- 24. 外链标识 ----------
+   正文里的站外链接与站内链接颜色一致，读者点开前无法区分。
+   模板已为外链加 target="_blank"，据此加一个小箭头。 */
+.prose a[target="_blank"]:not(:has(img))::after {
+	content: "↗";
+	display: inline-block;
+	margin-left: 0.18em;
+	font-size: 0.72em;
+	line-height: 1;
+	transform: translateY(-0.35em);
+	opacity: 0.55;
+	font-weight: 400;
+}
+
+.prose a[target="_blank"]:hover::after {
+	opacity: 1;
+}
