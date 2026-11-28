@@ -537,3 +537,26 @@ html.dark .mobile-menu-drawer {
 @media (prefers-reduced-motion: reduce) {
 	body:has(.prose)::after { animation: none; }
 }
+
+/* ---------- 20. 移动端阅读字号 ----------
+   站点在移动端 html 为 14px，正文 14px 对中文长文偏小。
+   只放大正文容器，标题按 em 自动跟随。 */
+@media (max-width: 767px) {
+	.prose {
+		font-size: 15.5px;
+		line-height: 1.8;
+	}
+
+	.prose p,
+	.prose li {
+		font-size: inherit;
+	}
+
+	.prose table {
+		font-size: 13.6px;
+	}
+
+	.prose blockquote {
+		font-size: 15px;
+	}
+}
