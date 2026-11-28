@@ -134,7 +134,7 @@ const foldOnFilter = collapseAllButFirst;
             >
               <div class="flex flex-row justify-start items-center h-full">
                 {/* date */}
-                <div class="w-[15%] md:w-[10%] transition text-sm text-right text-50">
+                <div class="archive-date w-[15%] md:w-[10%] transition text-sm text-right text-50">
                   {formatDate(post.data.published)}
                 </div>
 
@@ -209,6 +209,29 @@ const foldOnFilter = collapseAllButFirst;
       }
 
       this.bindYearToggles();
+      this.syncDateLabels();
+    }
+
+    // 同一天的日期只显示一次，避免整列重复（不改数据，只改呈现）
+    syncDateLabels() {
+      for (const block of this.querySelectorAll(".archive-year-block")) {
+        let last = null;
+        for (const row of block.querySelectorAll(".archive-post")) {
+          const cell = row.querySelector(".archive-date");
+          if (!cell) continue;
+          if (row.hidden) {
+            cell.style.visibility = "";
+            continue;
+          }
+          const text = (cell.textContent || "").trim();
+          if (text && text === last) {
+            cell.style.visibility = "hidden";
+          } else {
+            cell.style.visibility = "";
+            last = text;
+          }
+        }
+      }
     }
 
     // 按筛选条件隐藏不匹配的文章行，重算每年计数，隐藏空年份，重新折叠
@@ -268,6 +291,8 @@ const foldOnFilter = collapseAllButFirst;
         const shouldCollapse = foldOnFilter && index > 0;
         this.setBlockCollapsed(block, shouldCollapse);
       });
+
+      this.syncDateLabels();
 
       // 填充并显示筛选头部
       this.renderFilterHeader(tags, categories, uncategorized, totalVisible);
