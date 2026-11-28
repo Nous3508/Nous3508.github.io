@@ -87,11 +87,23 @@ html {
 		box-shadow 0.2s var(--ease-out);
 }
 
-a:hover > .card-base,
-a.card-base:hover,
-.post-card-item:hover .card-base {
+/* 文章卡片：元素本身同时是 .post-card-wrapper 与 .card-base */
+.post-card-wrapper {
+	transition:
+		border-color 0.2s var(--ease-out),
+		translate 0.2s var(--ease-out),
+		box-shadow 0.2s var(--ease-out);
+}
+
+.post-card-wrapper:hover {
 	border-color: var(--accent-line);
-	box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+	/* 用独立的 translate 属性：元素的 onload 动画会覆盖 transform */
+	translate: 0 -2px;
+	box-shadow: 0 14px 34px rgb(0 0 0 / 0.22);
+}
+
+.post-card-wrapper:focus-within {
+	border-color: var(--accent-line);
 }
 
 /* ---------- 3. 正文排版 ---------- */
