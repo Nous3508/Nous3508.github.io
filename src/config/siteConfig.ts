@@ -82,12 +82,12 @@ export const siteConfig: SiteConfig = {
 	// 如果启用了OpenGraph图片功能，数组中需要包含png格式的favicon图标
 	favicon: [
 		{
-			// 图标文件路径
-			src: "/favicon/firefly-32.png",
-			// 可选，指定主题 'light' | 'dark'
-			// theme: "light",
-			// 可选，图标大小
-			// sizes: "32x32",
+			src: "/favicon/nous-96.png",
+			sizes: "96x96",
+		},
+		{
+			src: "/favicon/nous-180.png",
+			sizes: "180x180",
 		},
 	],
 

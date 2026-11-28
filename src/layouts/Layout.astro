@@ -14,6 +14,7 @@ import SakuraEffect from "@components/features/SakuraEffect.astro";
 import WavesEffect from "@components/features/WavesEffect.astro";
 import ConfigCarrier from "@components/layout/ConfigCarrier.astro";
 import BrowserChrome from "@/components/layout/BrowserChrome.astro";
+import defaultOgImage from "@/assets/images/og-default.png";
 
 import {
 	analyticsConfig,
@@ -146,10 +147,11 @@ if (isGeneratedOg) {
 	ogImageUrl = postCoverImage; // 已由文章页算成绝对 URL
 	ogImageWidth = propsOgImageWidth;
 	ogImageHeight = propsOgImageHeight;
-} else if (siteLogo?.url) {
-	ogImageUrl = siteLogo.url;
-	ogImageWidth = siteLogo.width;
-	ogImageHeight = siteLogo.height;
+} else {
+	// 非文章页：使用站点分享卡片，而不是 28px 的 favicon
+	ogImageUrl = new URL(defaultOgImage.src, Astro.site).toString();
+	ogImageWidth = defaultOgImage.width;
+	ogImageHeight = defaultOgImage.height;
 }
 const ogImageAlt = propsOgImageAlt ?? pageTitle;
 
