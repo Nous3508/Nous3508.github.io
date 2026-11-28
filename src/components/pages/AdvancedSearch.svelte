@@ -12,6 +12,9 @@ export let description = "";
 
 // --- State ---
 let keyword = "";
+
+// 无结果时给出的建议词，取自站内真实标签
+const suggestTags = ["嵌入式", "STM32", "机械", "ROS2"];
 let results: SearchResult[] = [];
 let isSearching = false;
 let initialized = false;
@@ -183,12 +186,38 @@ const handleInput = () => {
                 {/each}
             </div>
         {:else if keyword}
-            <div class="card-base p-10 text-center text-50 rounded-(--radius-large)">
-                {i18n(I18nKey.searchNoResults)}
+            <div class="card-base px-8 py-12 rounded-(--radius-large) text-center">
+                <Icon icon="material-symbols:search" class="text-4xl text-30 mb-3" />
+                <p class="text-75 font-medium mb-1">没有找到与「{keyword}」相关的内容</p>
+                <p class="text-50 text-sm mb-6">换个关键词，或者从下面几个试试</p>
+                <div class="flex flex-wrap gap-2 justify-center">
+                    {#each suggestTags as tag}
+                        <button
+                            type="button"
+                            class="btn-regular category-pill px-3 py-1.5 text-sm rounded-lg"
+                            on:click={() => { keyword = tag; search(); }}
+                        >
+                            {tag}
+                        </button>
+                    {/each}
+                </div>
             </div>
         {:else}
-             <div class="card-base p-10 text-center text-50 rounded-(--radius-large)">
-                {i18n(I18nKey.searchTypeSomething)}
+            <div class="card-base px-8 py-12 rounded-(--radius-large) text-center">
+                <Icon icon="material-symbols:search" class="text-4xl text-30 mb-3" />
+                <p class="text-75 font-medium mb-1">{i18n(I18nKey.searchTypeSomething)}</p>
+                <p class="text-50 text-sm mb-6">按标题、正文与标签全文检索</p>
+                <div class="flex flex-wrap gap-2 justify-center">
+                    {#each suggestTags as tag}
+                        <button
+                            type="button"
+                            class="btn-regular category-pill px-3 py-1.5 text-sm rounded-lg"
+                            on:click={() => { keyword = tag; search(); }}
+                        >
+                            {tag}
+                        </button>
+                    {/each}
+                </div>
             </div>
         {/if}
     </div>
