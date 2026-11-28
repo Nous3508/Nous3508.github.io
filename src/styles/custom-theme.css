@@ -14,10 +14,10 @@
    Inter(拉丁) + Noto Sans SC(中文) + JetBrains Mono(代码)
    :root:root 提高优先级，覆盖 FontSetup 与 @theme 的默认值 */
 :root:root {
-	--font-sans: "Inter", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-	--font-banner-title: "Inter", "Noto Sans SC", sans-serif;
-	--font-banner-subtitle: "Inter", "Noto Sans SC", sans-serif;
-	--font-navbar-title: "Inter", "Noto Sans SC", sans-serif;
+	--font-sans: "Inter", "Noto Sans SC Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--font-banner-title: "Inter", "Noto Sans SC Variable", sans-serif;
+	--font-banner-subtitle: "Inter", "Noto Sans SC Variable", sans-serif;
+	--font-navbar-title: "Inter", "Noto Sans SC Variable", sans-serif;
 	--font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
