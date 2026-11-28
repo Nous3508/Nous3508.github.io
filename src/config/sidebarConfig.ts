@@ -11,8 +11,9 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 		{ type: "profile", enable: true, position: "top", showOnPostPage: true },
 		{ type: "announcement", enable: false, position: "top", showOnPostPage: true },
 		{
+			// 顶部分类胶囊条已经列出全部分类，侧栏重复一份只会增加噪音
 			type: "categories",
-			enable: true,
+			enable: false,
 			position: "sticky",
 			showOnPostPage: true,
 			specificConfig: { collapseThreshold: 5 },
