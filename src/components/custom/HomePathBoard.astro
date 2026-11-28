@@ -1,0 +1,56 @@
+---
+/**
+ * HomePathBoard.astro
+ *
+ * 首页「三条学习路径」看板：把系列从侧栏/二级页提到首屏，
+ * 让访客一眼看到站点在教什么、每条路径有多少内容、最近更新到哪。
+ * 数据全部来自现有系列，不引入新字段。
+ */
+import { url } from "@/utils/url-utils";
+import { getSeriesList } from "@/utils/content-utils";
+
+const seriesList = await getSeriesList();
+// 只展示有内容的系列，按篇数降序（路径越完整越靠前）
+const series = [...seriesList].sort((a, b) => b.count - a.count).slice(0, 3);
+---
+
+{
+  series.length > 0 && (
+    <section class="path-board card-base p-5 md:p-6 mb-4 onload-animation">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm font-semibold tracking-wide text-75">三条学习路径</h2>
+        <a
+          href={url("/series/")}
+          class="text-xs text-50 hover:text-(--primary) transition-colors"
+        >
+          全部系列 →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {series.map((s) => (
+          <a
+            href={url("/series/")}
+            class="path-card group rounded-xl border border-(--line-divider) p-4 transition-colors hover:border-(--primary)"
+          >
+            <div class="flex items-baseline justify-between mb-1">
+              <span class="text-sm font-semibold text-90 group-hover:text-(--primary) transition-colors">
+                {s.name}
+              </span>
+              <span class="text-xs text-50 tabular-nums">{s.count} 篇</span>
+            </div>
+            <p class="text-xs text-50 leading-relaxed line-clamp-2 min-h-[2.4em]">
+              最近：{s.posts[s.posts.length - 1]?.data.title ?? "—"}
+            </p>
+            <div class="mt-2 flex items-center gap-1.5 text-[0.7rem] text-30">
+              <span class="truncate">起点：{s.posts[0]?.data.title ?? "—"}</span>
+              <span class="ml-auto shrink-0 text-(--primary) opacity-0 group-hover:opacity-100 transition-opacity">
+                →
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
