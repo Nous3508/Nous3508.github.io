@@ -734,3 +734,13 @@ html.dark .mobile-menu-drawer {
 		margin-top: 0.35rem;
 	}
 }
+
+/* ---------- 29. 横幅文字对比 ----------
+   白字压在壁纸亮部时对比不足；遮罩已加深，再补一层柔和投影兜底。 */
+:root .banner-title {
+	text-shadow: 0 2px 18px rgb(8 10 20 / 0.45), 0 1px 3px rgb(8 10 20 / 0.35);
+}
+
+:root .banner-subtitle {
+	text-shadow: 0 1px 10px rgb(8 10 20 / 0.5);
+}
