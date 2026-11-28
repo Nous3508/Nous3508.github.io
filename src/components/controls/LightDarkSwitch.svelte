@@ -30,6 +30,19 @@ function switchScheme(newMode: LIGHT_DARK_MODE) {
 	mode = newMode;
 	setTheme(newMode);
 	updateDisplayedMode();
+	closeModePanel();
+}
+
+// 选完主题就收起菜单：否则面板会一直悬浮，挡住导航栏右侧
+function closeModePanel() {
+	if (typeof document === "undefined") return;
+	const panel = document.getElementById("theme-mode-panel");
+	const trigger = document.getElementById("scheme-switch");
+	if (!panel || panel.classList.contains("float-panel-closed")) return;
+	panel.classList.add("float-panel-closed");
+	panel.setAttribute("aria-hidden", "true");
+	panel.setAttribute("inert", "");
+	trigger?.setAttribute("aria-expanded", "false");
 }
 
 // 更新显示的主题（用于显示当前实际主题）
