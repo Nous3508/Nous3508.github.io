@@ -1,7 +1,7 @@
 ---
 title: "机械设计入门"
 published: 2026-11-28
-description: "机械组学习路径中的机械设计入门节点。"
+description: "机械组学习路径中的机械设计入门节点（待补充）。"
 tags: [机械, 设计入门]
 category: "机械"
 series: "机械组"

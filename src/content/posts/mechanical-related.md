@@ -1,7 +1,7 @@
 ---
 title: "相关资料"
 published: 2026-11-28
-description: "机械组学习路径相关资料节点。"
+description: "机械组学习路径相关资料节点（待补充）。"
 tags: [机械, 资源]
 category: "机械"
 series: "机械组"

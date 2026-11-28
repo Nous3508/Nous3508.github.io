@@ -1,7 +1,7 @@
 ---
 title: "机器人机械结构设计"
 published: 2026-11-28
-description: "机械组学习路径中的机器人机械结构设计节点。"
+description: "机械组学习路径中的机器人机械结构设计节点（待补充）。"
 tags: [机械, 机器人结构]
 category: "机械"
 series: "机械组"

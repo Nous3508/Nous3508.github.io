@@ -2,7 +2,7 @@
 title: "Embedded Notes: Starting with STM32"
 published: 2026-04-23
 description: "A starter note on STM32 workflows."
-tags: [stm32, embedded, notes]
+tags: [STM32, 嵌入式, 笔记]
 category: "笔记"
 ---
 

@@ -1,5 +1,6 @@
 ---
 title: "欢迎来到我的博客"
+description: "站点建立时的第一篇测试文章。"
 published: 2026-04-22
 tags: [welcome, start]
 category: "笔记"

@@ -1,7 +1,7 @@
 ---
 title: "ANSYS 仿真基础"
 published: 2026-11-28
-description: "机械组学习路径中的 ANSYS 仿真基础节点。"
+description: "机械组学习路径中的 ANSYS 仿真基础节点（待补充）。"
 tags: [机械, ANSYS]
 category: "机械"
 series: "机械组"
