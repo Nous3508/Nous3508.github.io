@@ -143,6 +143,18 @@ const minutes = remarkPluginFrontmatter.minutes;
       }
     </a>
 
+    <!-- 系列位置：让列表页一眼看出这篇属于哪条路径、排第几 -->
+    {
+      entry.data.series && (
+        <div class="mb-2 -mt-1">
+          <span class="inline-flex items-center gap-1 text-[0.7rem] px-1.5 py-0.5 rounded-md bg-(--primary)/12 text-(--primary) font-medium">
+            {entry.data.series}
+            {entry.data.seriesOrder ? ` · 第 ${entry.data.seriesOrder} 篇` : ""}
+          </span>
+        </div>
+      )
+    }
+
     <!-- metadata -->
     <PostMetadata
       published={published}
