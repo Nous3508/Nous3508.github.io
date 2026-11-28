@@ -661,3 +661,39 @@ html.dark .mobile-menu-drawer {
 		transition: none;
 	}
 }
+
+/* ---------- 26. 首屏入场的节奏 ----------
+   模板自带动画是 0.3s 淡入上浮，稍显仓促。
+   这里换成更慢、带轻微缩放与清晰化递进的序列，标题→副标题→图标依次登场。 */
+@keyframes nous-banner-in {
+	from {
+		opacity: 0;
+		transform: translateY(18px) scale(0.985);
+		filter: blur(6px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+		filter: blur(0);
+	}
+}
+
+:root .banner-title {
+	animation: nous-banner-in 0.75s var(--ease-out) 0.08s both;
+}
+
+:root .banner-subtitle {
+	animation: nous-banner-in 0.65s var(--ease-out) 0.3s both;
+}
+
+:root .banner-links {
+	animation: nous-banner-in 0.55s var(--ease-out) 0.5s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root .banner-title,
+	:root .banner-subtitle,
+	:root .banner-links {
+		animation: none;
+	}
+}
