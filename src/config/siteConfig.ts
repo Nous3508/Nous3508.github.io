@@ -80,15 +80,12 @@ export const siteConfig: SiteConfig = {
 
 	// Favicon 配置
 	// 如果启用了OpenGraph图片功能，数组中需要包含png格式的favicon图标
+	// 顺序有意义：apple-touch-icon 取数组里第一个 png，所以 180 放最前
 	favicon: [
-		{
-			src: "/favicon/nous-96.png",
-			sizes: "96x96",
-		},
-		{
-			src: "/favicon/nous-180.png",
-			sizes: "180x180",
-		},
+		{ src: "/favicon/nous-180.png", sizes: "180x180" },
+		{ src: "/favicon/nous-192.png", sizes: "192x192" },
+		{ src: "/favicon/nous-96.png", sizes: "96x96" },
+		{ src: "/favicon/nous-32.png", sizes: "32x32" },
 	],
 
 	// 导航栏配置

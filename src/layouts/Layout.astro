@@ -258,6 +258,8 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content={`hsl(${siteConfig.themeColor.hue} 12% 96%)`} />
+    <link rel="manifest" href={url("/manifest.webmanifest")} />
+    <link rel="icon" href={url("/favicon/favicon.ico")} sizes="any" />
     {
       favicons.map((favicon) => (
         <link
