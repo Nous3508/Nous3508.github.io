@@ -9,6 +9,7 @@ import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import "@/styles/banner-home.css";
 import { getSortedPosts } from "@/utils/content-utils";
+import { url } from "@/utils/url-utils";
 export const getStaticPaths = (async ({ paginate }) => {
 	const allBlogPosts = await getSortedPosts();
 	// 使用配置中的文章数量
@@ -31,6 +32,20 @@ const heading =
 <MainGridLayout heading={heading}>
   {page.currentPage === 1 && <HomePathBoard />}
   <PostPage page={page} />
+  {
+    page.currentPage === 1 && (
+      <div class="flex justify-center mt-2 mb-4">
+        <a
+          href={url("/archive/")}
+          class="text-sm text-50 hover:text-(--primary) transition-colors"
+        >
+          查看全部 {page.total} 篇 →
+        </a>
+      </div>
+    )
+  }
+
+
   {
     page.total > page.size && (
       <Pagination
