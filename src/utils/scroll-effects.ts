@@ -89,6 +89,68 @@ function initReveal(): void {
 		el.classList.add("reveal");
 		observer.observe(el);
 	}
+
+	// 兜底：预览缩略图、不可见 iframe 等环境里 IntersectionObserver 可能不触发，
+	// 1.2s 后仍未显形的元素强制显形，避免内容永远停在透明状态。
+	window.setTimeout(() => {
+		for (const el of document.querySelectorAll<HTMLElement>(".reveal:not(.is-revealed)")) {
+			el.classList.add("is-revealed");
+		}
+	}, 1200);
+}
+
+
+
+/**
+ * 站点统计数字：进入视口时从 0 递增到真实值。
+ * 只处理纯数字（允许千分位逗号），"今天" 之类的文本直接跳过。
+ */
+function initStatCountUp(): void {
+	if (prefersReducedMotion()) return;
+
+	const nodes = Array.from(
+		document.querySelectorAll<HTMLElement>(
+			"#site-stats span.font-bold, #site-stats [data-stat-id], [data-stat-id]",
+		),
+	);
+	if (nodes.length === 0) return;
+
+	const animate = (el: HTMLElement) => {
+		const original = el.textContent?.trim() ?? "";
+		const digits = original.replace(/,/g, "");
+		if (!/^\d+$/.test(digits)) return;
+
+		const target = Number(digits);
+		if (!Number.isFinite(target) || target <= 0) return;
+
+		const withComma = original.includes(",");
+		const duration = 900;
+		const start = performance.now();
+
+		const frame = (now: number) => {
+			const p = Math.min(1, (now - start) / duration);
+			// easeOutCubic：起步快、收尾稳
+			const eased = 1 - Math.pow(1 - p, 3);
+			const value = Math.round(target * eased);
+			el.textContent = withComma ? value.toLocaleString("en-US") : String(value);
+			if (p < 1) requestAnimationFrame(frame);
+			else el.textContent = original;
+		};
+		requestAnimationFrame(frame);
+	};
+
+	const observer = new IntersectionObserver(
+		(entries) => {
+			for (const entry of entries) {
+				if (!entry.isIntersecting) continue;
+				animate(entry.target as HTMLElement);
+				observer.unobserve(entry.target);
+			}
+		},
+		{ threshold: 0.4 },
+	);
+
+	for (const node of nodes) observer.observe(node);
 }
 
 /** 由 layout-init 调用一次 */
@@ -101,5 +163,6 @@ export function initScrollEffects(): void {
 	requestAnimationFrame(() => {
 		initParallax();
 		initReveal();
+		initStatCountUp();
 	});
 }
