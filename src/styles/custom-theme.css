@@ -697,3 +697,40 @@ html.dark .mobile-menu-drawer {
 		animation: none;
 	}
 }
+
+/* ---------- 27. 移动端可点性与字号 ----------
+   实测：分类胶囊的计数只有 9.8px；主题面板按钮高 32px，低于 44px 触摸目标。 */
+@media (max-width: 767px) {
+	.pill-count {
+		/* 移动端根字号 14px：0.82rem ≈ 11.5px */
+		font-size: 0.82rem !important;
+	}
+
+	#theme-mode-panel button,
+	#display-setting button,
+	#search-panel button {
+		min-height: 44px;
+	}
+
+	/* 页脚与正文里的行内链接补足纵向点击区域 */
+	.site-footer a {
+		display: inline-block;
+		padding-block: 4px;
+	}
+}
+
+/* ---------- 28. 移动端路径卡精简 ----------
+   390px 下三张卡纵向堆叠约 660px，把最新一篇隐藏，只留名称/篇数/起点。 */
+@media (max-width: 767px) {
+	.path-latest {
+		display: none;
+	}
+
+	.path-card {
+		padding: 0.75rem 0.9rem;
+	}
+
+	.path-start {
+		margin-top: 0.35rem;
+	}
+}
